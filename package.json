@@ -11,7 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "whop apps deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "shots": "node scripts/roster-shots.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
@@ -30,10 +31,11 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "@whop/cli": "latest",
+    "sharp": "^0.35.5",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
-    "wrangler": "^4.70.0",
-    "@whop/cli": "latest"
+    "wrangler": "^4.70.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

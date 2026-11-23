@@ -11,3 +11,9 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+
+# Roster capture sources (run `npm run shots` to regenerate public/roster)
+roster-src/*.png
+roster-src/*.webp
+roster-src/*.jpg
+roster-src/*.jpeg

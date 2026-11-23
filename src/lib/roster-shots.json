@@ -1,0 +1,6 @@
+{
+  "roster-list": { "width": 1280, "height": 1032, "variants": [480, 768] },
+  "offers": { "width": 1280, "height": 720, "variants": [480, 768] },
+  "pipeline": { "width": 1280, "height": 720, "variants": [480, 768] },
+  "reports": { "width": 1280, "height": 1330, "variants": [480, 768] }
+}
