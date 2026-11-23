@@ -250,14 +250,16 @@ export function SiteFooter() {
         </div>
         <nav
           aria-label="Footer"
-          className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted md:justify-end"
+          /* 24px rows (the touch floor) with a 4px gap: the same 28px row pitch
+             the 20px rows + 8px gap had, so the footer looks unchanged. */
+          className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted md:justify-end"
         >
           {FOOTER_LINKS.map((link) => (
             <Link
               key={link.label}
               to={link.to}
               hash={link.hash}
-              className="transition hover:text-cream"
+              className="inline-flex min-h-6 items-center transition hover:text-cream"
             >
               {link.label}
             </Link>
@@ -267,7 +269,7 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener"
             {...trackAttrs(EVENTS.discordJoin, 'footer')}
-            className="transition hover:text-cream"
+            className="inline-flex min-h-6 items-center transition hover:text-cream"
           >
             Discord
           </a>

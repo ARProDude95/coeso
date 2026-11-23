@@ -44,10 +44,28 @@ export const Route = createRootRoute({
       ldJson(organizationSchema(await siteOrigin())),
     ],
     links: [
+      /* Fraunces and Inter are self-hosted from /public/fonts and declared in
+         styles.css — no third-party font origin on the critical path. The
+         preloads start both downloads with the HTML rather than after the
+         stylesheet is parsed, so the swap lands before first paint instead of
+         reflowing the hero underneath it. `crossorigin` is required for font
+         preloads even same-origin, and must match the @font-face fetch mode. */
+      {
+        rel: 'preload',
+        href: '/fonts/fraunces-latin.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'preload',
+        href: '/fonts/inter-latin.woff2',
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' },
-      /* Fraunces and Inter are self-hosted from /public/fonts and declared in
-         styles.css — no third-party font origin on the critical path. */
     ],
   }),
   notFoundComponent: NotFound,
