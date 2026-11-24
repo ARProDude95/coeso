@@ -430,6 +430,7 @@ export function DiscordPanel() {
   const [arrivals, setArrivals] = useState(0)
   const scroller = useRef<HTMLDivElement>(null)
   const channelList = useRef<HTMLDivElement>(null)
+  const chipStrip = useRef<HTMLDivElement>(null)
 
   const active = byId(activeId)
   const seeded = active.messages ?? []
@@ -524,6 +525,31 @@ export function DiscordPanel() {
     }
   }, [activeId])
 
+  /* On phones the chips are one sideways row, so a channel opened from the
+     row is scrolled into the middle of it. The first run is skipped: the row
+     should open at the top of the list like the sidebar does, not midway. */
+  const stripReady = useRef(false)
+  useEffect(() => {
+    const strip = chipStrip.current
+    if (!strip) return
+    if (!stripReady.current) {
+      stripReady.current = true
+      return
+    }
+    const current = strip.querySelector<HTMLButtonElement>(
+      'button[aria-pressed="true"]',
+    )
+    if (!current) return
+    const target =
+      current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2
+    strip.scrollTo({
+      left: Math.max(0, target),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+    })
+  }, [activeId])
+
   /* Switching channels replays the message animation (remount via key). */
   const channelClass = (id: string) =>
     `flex w-full items-center gap-1.5 rounded px-1.5 py-[5px] text-left text-[13px] leading-snug transition ${
@@ -554,15 +580,21 @@ export function DiscordPanel() {
         channel and its conversation, and the member list.
       </p>
 
-      {/* Phones: the channel list as chips, still one 24px row each. */}
-      <div className="flex flex-wrap gap-x-1 gap-y-0.5 border-b border-dc-line bg-dc-side px-2.5 py-1.5 md:hidden">
+      {/* Phones: the channel list as one sideways-scrolling row of 24px chips.
+          Wrapped, it took eight rows on a 320px screen and pushed the
+          conversation out of the card; every channel is still here — swipe,
+          tab, or let the strip follow the open channel. */}
+      <div
+        ref={chipStrip}
+        className="flex flex-nowrap gap-x-1 overflow-x-auto overscroll-x-contain border-b border-dc-line bg-dc-side px-2.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+      >
         {CHANNELS.map((channel) => (
           <button
             key={channel.id}
             type="button"
             onClick={() => setActiveId(channel.id)}
             aria-pressed={channel.id === activeId}
-            className={`inline-flex min-h-6 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-[1.35] transition ${
+            className={`inline-flex min-h-6 shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-[1.35] transition ${
               channel.id === activeId
                 ? 'bg-dc-raise text-dc-text'
                 : 'text-dc-muted'
