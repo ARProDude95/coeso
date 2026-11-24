@@ -290,7 +290,7 @@ function Hero() {
               <Link
                 to="/"
                 hash="stage"
-                className="inline-flex min-h-6 items-center gap-2 text-[15px] text-gold underline underline-offset-2"
+                className="tap-target gap-2 text-[15px] text-gold underline underline-offset-2"
               >
                 Explore Coeso Stage
                 <ArrowIcon />
@@ -497,7 +497,7 @@ function Stage() {
           <p className="mt-6">
             <Link
               to="/archive"
-              className="inline-flex min-h-6 items-center gap-2 text-[15px] text-gold underline underline-offset-2"
+              className="tap-target gap-2 text-[15px] text-gold underline underline-offset-2"
             >
               Browse the Stage archive
               <ArrowIcon />

@@ -213,7 +213,7 @@ export function SiteHeader({ active }: { active?: 'stage' }) {
               target="_blank"
               rel="noopener"
               {...trackAttrs(EVENTS.discordJoin, 'mobile-menu')}
-              className="text-sm text-muted underline underline-offset-2"
+              className="tap-target -my-0.5 text-sm text-muted underline underline-offset-2"
             >
               or join the Discord free
             </a>
@@ -250,16 +250,14 @@ export function SiteFooter() {
         </div>
         <nav
           aria-label="Footer"
-          /* 24px rows (the touch floor) with a 4px gap: the same 28px row pitch
-             the 20px rows + 8px gap had, so the footer looks unchanged. */
-          className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted md:justify-end"
+          className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted md:justify-end"
         >
           {FOOTER_LINKS.map((link) => (
             <Link
               key={link.label}
               to={link.to}
               hash={link.hash}
-              className="inline-flex min-h-6 items-center transition hover:text-cream"
+              className="tap-target -my-0.5 transition hover:text-cream"
             >
               {link.label}
             </Link>
@@ -269,7 +267,7 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener"
             {...trackAttrs(EVENTS.discordJoin, 'footer')}
-            className="inline-flex min-h-6 items-center transition hover:text-cream"
+            className="tap-target -my-0.5 transition hover:text-cream"
           >
             Discord
           </a>
@@ -299,9 +297,7 @@ export function Breadcrumbs({
             <Link
               to={item.to}
               hash={item.hash}
-              /* 24px target; the negative margin keeps the crumb row at its
-                 original 20px height so nothing below it moves. */
-              className="-my-0.5 inline-flex min-h-6 items-center transition hover:text-cream"
+              className="tap-target -my-0.5 transition hover:text-cream"
             >
               {item.label}
             </Link>

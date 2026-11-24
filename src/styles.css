@@ -384,6 +384,15 @@
     border: 1px solid var(--color-gold);
     animation: ping 2.8s ease-out infinite;
   }
+
+  /* The 24px touch floor for text links, defined once. Rows whose height must
+     stay put (footer, breadcrumbs) pair it with -my-0.5: the box is 24px but
+     still takes the 20px line it replaced, so no container spacing changes. */
+  .tap-target {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
 }
 
 /* Starts partially visible so the text is never blank if animations are
