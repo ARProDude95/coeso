@@ -263,7 +263,7 @@ function Roster() {
             </Button>
             <a
               href="#tour"
-              className="text-[15px] text-gold underline underline-offset-2"
+              className="inline-flex min-h-6 items-center text-[15px] text-gold underline underline-offset-2"
             >
               See the workspace
             </a>

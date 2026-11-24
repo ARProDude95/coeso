@@ -299,7 +299,9 @@ export function Breadcrumbs({
             <Link
               to={item.to}
               hash={item.hash}
-              className="transition hover:text-cream"
+              /* 24px target; the negative margin keeps the crumb row at its
+                 original 20px height so nothing below it moves. */
+              className="-my-0.5 inline-flex min-h-6 items-center transition hover:text-cream"
             >
               {item.label}
             </Link>
