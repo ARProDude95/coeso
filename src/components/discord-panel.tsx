@@ -507,21 +507,48 @@ export function DiscordPanel() {
     element.scrollTo({ top: element.scrollHeight, behavior: 'auto' })
   }, [activeId, arrivals])
 
-  /* The open channel stays visible in the sidebar: the list is longer than
-     the column, so on load and on every switch it scrolls that row into view
-     instead of leaving the highlight below the fold. */
+  /* On load the sidebar starts at the top of its list, on the first group
+     header. Following the open channel there used to scroll the list until it
+     hit its limit, which left the top edge part-way through a group — a row
+     sliced in half and no header above the highlight. Only switches after
+     load move the list, and they land on the channel's group header so the
+     list never settles mid-group. */
+  const listReady = useRef(false)
   useEffect(() => {
     const list = channelList.current
     if (!list) return
+    if (!listReady.current) {
+      listReady.current = true
+      list.scrollTop = 0
+      return
+    }
     const current = list.querySelector<HTMLButtonElement>(
       'button[aria-pressed="true"]',
     )
     if (!current) return
+
     const listBox = list.getBoundingClientRect()
     const rowBox = current.getBoundingClientRect()
-    if (rowBox.top < listBox.top || rowBox.bottom > listBox.bottom) {
-      list.scrollTop +=
-        rowBox.top - listBox.top - (listBox.height - rowBox.height) / 2
+    if (rowBox.top >= listBox.top - 0.5 && rowBox.bottom <= listBox.bottom + 0.5)
+      return
+
+    const head = current
+      .closest('[data-group]')
+      ?.querySelector<HTMLElement>('[data-group-head]')
+    const anchor = head ?? current
+    list.scrollTop = Math.max(
+      0,
+      list.scrollTop +
+        anchor.getBoundingClientRect().top -
+        list.getBoundingClientRect().top,
+    )
+
+    /* If the group sits near the end of a short list the list cannot scroll
+       its header to the top; reveal the row at the bottom edge instead. */
+    const settled = list.getBoundingClientRect()
+    const row = current.getBoundingClientRect()
+    if (row.bottom > settled.bottom + 0.5) {
+      list.scrollTop += row.bottom - settled.bottom
     }
   }, [activeId])
 
@@ -657,8 +684,11 @@ export function DiscordPanel() {
 
           <div ref={channelList} className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-1">
             {GROUPS.map((group) => (
-              <div key={group.group} className="mb-1.5">
-                <div className="flex items-center gap-1 px-1 pt-1.5 pb-0.5 text-[10px] font-semibold text-dc-faint uppercase">
+              <div key={group.group} data-group className="mb-1.5">
+                <div
+                  data-group-head
+                  className="flex items-center gap-1 px-1 pt-1.5 pb-0.5 text-[10px] font-semibold text-dc-faint uppercase"
+                >
                   <span aria-hidden="true" className="text-[9px]">
                     ⌄
                   </span>
