@@ -198,20 +198,24 @@ function EventBar() {
 function Hero() {
   const spot = useRef<HTMLDivElement>(null)
 
-  /* Warm light follows the pointer across the hero on the original page. */
+  /* Warm light follows the pointer across the hero on the original page. The
+     offsets are measured against the glow layer itself, which now runs wider
+     than the hero's text column so the light reaches the page edges. */
   const move = (event: MouseEvent<HTMLDivElement>) => {
     const layer = spot.current
     if (!layer) return
-    const box = event.currentTarget.getBoundingClientRect()
+    const box = layer.getBoundingClientRect()
     layer.style.setProperty('--spot-x', `${event.clientX - box.left}px`)
     layer.style.setProperty('--spot-y', `${event.clientY - box.top}px`)
   }
 
   return (
-    <Section id="home" className="relative pt-16 pb-20 sm:pt-24">
-      <div className="group relative" onMouseMove={move}>
-        <div ref={spot} aria-hidden="true" className="hero-spot" />
+    /* The hover surface is the full-width band, not the reading column, so the
+       pointer light does not switch off when the pointer sits in the gutter. */
+    <div className="group relative" onMouseMove={move}>
+      <div ref={spot} aria-hidden="true" className="hero-spot" />
 
+      <Section id="home" className="relative pt-16 pb-20 sm:pt-24">
         <Reveal className="relative">
           <aside className="absolute top-24 right-0 hidden w-[164px] text-left xl:block">
             <div className="rounded-card border border-cream/14 bg-deep/70 p-4 backdrop-blur">
@@ -305,8 +309,8 @@ function Hero() {
         <Reveal className="relative mt-14" delay={120}>
           <DiscordPanel />
         </Reveal>
-      </div>
-    </Section>
+      </Section>
+    </div>
   )
 }
 
