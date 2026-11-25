@@ -257,6 +257,14 @@ const GROUPS = [
   },
 ]
 
+/* The phone strip opens on the channel the panel opens. #general leads it so
+   the pressed chip is visible at the left edge instead of sitting fifteenth
+   behind a sideways scroll; the sidebar keeps its own group order. */
+const STRIP_ORDER = [
+  'general',
+  ...CHANNELS.map((channel) => channel.id).filter((id) => id !== 'general'),
+]
+
 /* Incoming chatter for the feed. Each channel loops through its own lines
    while it is open, so the window never goes still. */
 type LiveLine = { initials: string; name: string; body: string }
@@ -615,22 +623,22 @@ export function DiscordPanel() {
         ref={chipStrip}
         className="flex flex-nowrap gap-x-1 overflow-x-auto overscroll-x-contain border-b border-dc-line bg-dc-side px-2.5 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
       >
-        {CHANNELS.map((channel) => (
+        {STRIP_ORDER.map((id) => (
           <button
-            key={channel.id}
+            key={id}
             type="button"
-            onClick={() => setActiveId(channel.id)}
-            aria-pressed={channel.id === activeId}
+            onClick={() => setActiveId(id)}
+            aria-pressed={id === activeId}
             className={`inline-flex min-h-6 shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-[1.35] transition ${
-              channel.id === activeId
+              id === activeId
                 ? 'bg-dc-raise text-dc-text'
                 : 'text-dc-muted'
             }`}
           >
             <span aria-hidden="true" className="text-dc-faint">
-              {glyph(channel.id)}
+              {glyph(id)}
             </span>
-            {channel.name}
+            {byId(id).name}
           </button>
         ))}
       </div>
