@@ -17,7 +17,12 @@ import {
   SiteHeader,
 } from "#/components/layout";
 import { EVENTS, trackAttrs } from "#/lib/analytics";
-import { EVENT, EVENT_DATE_LABEL, EVENT_TIME_LABEL } from "#/lib/event"
+import {
+  EVENT,
+  EVENT_DATE_LABEL,
+  EVENT_TIME_LABEL,
+  eventHasPassed,
+} from "#/lib/event"
 import { pageHead } from "#/lib/seo";
 import { eventSchema, ldJson, siteOrigin } from "#/lib/structured-data";
 import { Reveal } from "#/components/reveal";
@@ -82,6 +87,8 @@ const INCLUDED = [
 ];
 
 function StageEvent() {
+  const passed = eventHasPassed()
+
   return (
     <div className="min-h-screen">
       <SiteHeader active="stage" />
@@ -93,21 +100,58 @@ function StageEvent() {
             { label: "Coeso Stage", to: "/", hash: "stage" },
             { label: "First paid event" },
           ]}
-          label={<Badge dot>Flagship · Paid access</Badge>}
+          label={
+            passed ? (
+              <Badge dot>Wrapped · {EVENT_DATE_LABEL}</Badge>
+            ) : (
+              <Badge dot>Flagship · Paid access</Badge>
+            )
+          }
           title="Coeso Stage: the first paid event."
-          lede={`Live inside the Discord — deeper talks, a structured agenda, and Q&A reserved for ticket holders. ${EVENT_DATE_LABEL}, ${EVENT_TIME_LABEL}. Built for agency owners, freelancers, and the businesses that work with them.`}
+          lede={
+            passed
+              ? `Wrapped — the first paid session ran ${EVENT_DATE_LABEL}, ${EVENT_TIME_LABEL}. This page stays up as the record of the evening, and the recap lands in the Stage archive.`
+              : `Live inside the Discord — deeper talks, a structured agenda, and Q&A reserved for ticket holders. ${EVENT_DATE_LABEL}, ${EVENT_TIME_LABEL}. Built for agency owners, freelancers, and the businesses that work with them.`
+          }
         >
+          {/* Once the date has passed the page is a record, so the ticket CTA
+              becomes the archive and the membership keeps its own label. */}
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button
-              href={MEMBERSHIP_URL}
-              external
-              data={trackAttrs(EVENTS.membership, "event-header")}
-            >
-              Get a ticket — $29
-            </Button>
-            <Link to="/archive" className={buttonClasses({ variant: "ghost" })}>
-              Stage archive
-            </Link>
+            {passed ? (
+              <>
+                <Link
+                  to="/archive"
+                  className={buttonClasses()}
+                  {...trackAttrs(EVENTS.archive, "event-header")}
+                >
+                  Stage archive
+                </Link>
+                <Button
+                  href={MEMBERSHIP_URL}
+                  external
+                  variant="ghost"
+                  data={trackAttrs(EVENTS.membership, "event-header")}
+                >
+                  Join the membership — $29/month
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  href={MEMBERSHIP_URL}
+                  external
+                  data={trackAttrs(EVENTS.membership, "event-header")}
+                >
+                  Get a ticket — $29
+                </Button>
+                <Link
+                  to="/archive"
+                  className={buttonClasses({ variant: "ghost" })}
+                >
+                  Stage archive
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -129,7 +173,11 @@ function StageEvent() {
               <Panel
                 id="schedule"
                 title="Schedule"
-                sub="Draft run of show — final times and session order are posted in Discord before the event."
+                sub={
+                  passed
+                    ? "Run of show as it ran on the night."
+                    : "Draft run of show — final times and session order are posted in Discord before the event."
+                }
               >
                 <ul className="divide-y divide-cream/14">
                   {SCHEDULE.map(([time, title, note]) => (
@@ -197,12 +245,15 @@ function StageEvent() {
 
           <aside>
             <Card tone="moss" className="p-7 lg:sticky lg:top-24">
-              <Badge tone="cream">Paid access</Badge>
+              <Badge tone="cream">
+                {passed ? "Membership" : "Paid access"}
+              </Badge>
               <div className="mt-4 font-serif text-2xl font-semibold">
                 $29/month
                 <span className="mt-1.5 block font-sans text-sm font-normal text-cream">
-                  Membership includes this event — billed monthly, cancel
-                  anytime
+                  {passed
+                    ? "Billed monthly, cancel anytime — the membership also covers future Stage events"
+                    : "Membership includes this event — billed monthly, cancel anytime"}
                 </span>
               </div>
 
@@ -221,7 +272,9 @@ function StageEvent() {
                 className="mt-7 w-full"
                 data={trackAttrs(EVENTS.membership, "event-aside")}
               >
-                Buy ticket — $29
+                {passed
+                  ? "Join the membership — $29/month"
+                  : "Buy ticket — $29"}
               </Button>
               <p className="mt-3 text-xs leading-relaxed text-cream">
                 Secure checkout by Whop. Your receipt and access instructions

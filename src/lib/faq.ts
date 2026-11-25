@@ -2,12 +2,17 @@
    a visitor reads and the FAQPage structured data come from one array — the
    markup can never drift from the copy. */
 
+import { eventHasPassed } from './event'
+
 export type FaqEntry = { q: string; a: string }
 
 /* Every answer is written from what the site already states — the free
    Discord, the $29/month membership, the three core areas, the Offers Board
    and the Roster — so nothing here promises more than the product does. */
-export const FAQ: FaqEntry[] = [
+export function faqEntries(): FaqEntry[] {
+  const passed = eventHasPassed()
+
+  return [
   {
     q: 'What is Coeso?',
     a: 'Coeso is a community of 3,000+ agency owners, freelancers and businesses built around closing deals, running promotions and making partnerships that move. Everyone meets inside Discord.',
@@ -30,7 +35,11 @@ export const FAQ: FaqEntry[] = [
   },
   {
     q: 'What happens at Coeso Stage?',
-    a: 'Live speaker events inside the Discord: career and recruiting talks, growth sessions, and live Q&A with people doing the work right now. The first paid event runs 18:00–20:30 with rooms reserved for ticket holders, and the $29/month membership includes it.',
+    a: `Live speaker events inside the Discord: career and recruiting talks, growth sessions, and live Q&A with people doing the work right now. The first paid event ${
+      passed ? 'ran' : 'runs'
+    } 18:00–20:30 with rooms reserved for ticket holders, and the $29/month membership ${
+      passed ? 'included' : 'includes'
+    } it.`,
   },
   {
     q: 'How does advertising work?',
@@ -48,4 +57,5 @@ export const FAQ: FaqEntry[] = [
     q: 'What else is Coeso building?',
     a: 'Coeso Private Community is reserved and still in build — the first look lands inside the Discord, ahead of any public release. Stage recaps and session notes are also added to the Stage archive after each event.',
   },
-]
+  ]
+}

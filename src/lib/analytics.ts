@@ -12,6 +12,7 @@ export const EVENTS = {
   membership: 'membership-checkout-click',
   offersBoard: 'offers-board-click',
   demo: 'roster-demo-request',
+  archive: 'stage-archive-click',
 } as const
 
 /** Umami records an event on click and stores `section` as event data. */

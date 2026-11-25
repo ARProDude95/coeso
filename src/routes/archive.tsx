@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { Badge, Button, Card, Eyebrow, buttonClasses } from "#/components/ui";
 import { DISCORD, PageHead, SiteFooter, SiteHeader } from "#/components/layout";
-import { EVENT_DATE_LABEL, EVENT_STATUS } from "#/lib/event"
+import { EVENT_DATE_LABEL, eventHasPassed, eventStatus } from "#/lib/event"
 import { pageHead } from "#/lib/seo";
 import { Reveal } from "#/components/reveal";
 
@@ -30,7 +30,6 @@ type FilterId = (typeof FILTERS)[number]["id"];
 const SESSIONS = [
   {
     number: "Session 01",
-    status: `${EVENT_STATUS} · ${EVENT_DATE_LABEL}`,
     title: "The first paid Coeso Stage Event",
     body: "Flagship evening inside the Discord: two prepared talks covering growth and hiring, live Q&A, and networking rooms for ticket holders. Lineup and final times are confirmed in Discord.",
     topics: ["growth", "recruiting"],
@@ -62,7 +61,11 @@ function Archive() {
           ]}
           label={<Eyebrow>Stage archive</Eyebrow>}
           title="Every session, in one place."
-          lede={`Browsable recaps of Coeso Stage events — filter by topic, open the notes, and catch what you missed. Session 01 runs ${EVENT_DATE_LABEL}; its recap lands here straight after.`}
+          lede={
+            eventHasPassed()
+              ? `Browsable recaps of Coeso Stage events — filter by topic, open the notes, and catch what you missed. Session 01 ran ${EVENT_DATE_LABEL}; its recap lands here.`
+              : `Browsable recaps of Coeso Stage events — filter by topic, open the notes, and catch what you missed. Session 01 runs ${EVENT_DATE_LABEL}; its recap lands here straight after.`
+          }
         />
 
         <section className="mx-auto max-w-site px-6 pb-16">
@@ -101,7 +104,7 @@ function Archive() {
                       {session.number}
                     </span>
                     <Badge tone="muted" size="sm">
-                      {session.status}
+                      {`${eventStatus()} · ${EVENT_DATE_LABEL}`}
                     </Badge>
                     <Badge size="sm">Paid access</Badge>
                   </div>

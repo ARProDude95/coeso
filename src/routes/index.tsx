@@ -25,9 +25,9 @@ import {
   SiteHeader,
 } from '#/components/layout'
 import { EVENTS, trackAttrs } from '#/lib/analytics'
-import { EVENT, EVENT_DATE_LABEL } from '#/lib/event'
+import { EVENT, EVENT_DATE_LABEL, eventHasPassed } from '#/lib/event'
 import { pageHead } from '#/lib/seo'
-import { FAQ } from '#/lib/faq'
+import { faqEntries } from '#/lib/faq'
 import {
   eventSchema,
   faqPageSchema,
@@ -56,7 +56,7 @@ export const Route = createFileRoute('/')({
       meta: [
         ...page.meta,
         ldJson(eventSchema(origin)),
-        ldJson(faqPageSchema(FAQ)),
+        ldJson(faqPageSchema(faqEntries())),
       ],
     }
   },
@@ -156,6 +156,7 @@ const QUOTES: Quote[] = [
 /* Slim, top-of-page banner so the paid Stage event keeps visibility
    now that the full announcement card is gone. */
 function EventBar() {
+  const passed = eventHasPassed()
   return (
     <div className="border-b border-cream/14 bg-moss">
       <div className="mx-auto flex max-w-site items-center justify-center gap-x-2 px-3.5 py-2 text-center text-xs max-[375px]:flex-col max-[375px]:gap-y-1.5 sm:px-4 sm:py-2.5 sm:text-left md:gap-x-3 md:px-6 md:text-[13px]">
@@ -180,20 +181,33 @@ function EventBar() {
           </span>
         </span>
         <span className="hidden text-cream sm:inline">
-          $29/month membership includes it.
+          {passed ? 'The session has wrapped.' : '$29/month membership includes it.'}
         </span>
-        <a
-          href={MEMBERSHIP_URL}
-          target="_blank"
-          rel="noopener"
-          {...trackAttrs(EVENTS.membership, 'event-bar')}
-          /* Gold only clears AA on deep (5.99:1), so the link carries its own
-             deep pill inside the moss band (4.34:1 if it sat on moss). */
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-deep px-2.5 py-1 whitespace-nowrap font-medium text-gold"
-        >
-          Get a ticket
-          <ArrowIcon size={14} />
-        </a>
+        {/* Past its date the bar stops selling tickets and points at the
+            record instead, so nobody is offered access to a finished session. */}
+        {passed ? (
+          <Link
+            to="/archive"
+            {...trackAttrs(EVENTS.archive, 'event-bar')}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-deep px-2.5 py-1 whitespace-nowrap font-medium text-gold"
+          >
+            Stage archive
+            <ArrowIcon size={14} />
+          </Link>
+        ) : (
+          <a
+            href={MEMBERSHIP_URL}
+            target="_blank"
+            rel="noopener"
+            {...trackAttrs(EVENTS.membership, 'event-bar')}
+            /* Gold only clears AA on deep (5.99:1), so the link carries its own
+               deep pill inside the moss band (4.34:1 if it sat on moss). */
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-deep px-2.5 py-1 whitespace-nowrap font-medium text-gold"
+          >
+            Get a ticket
+            <ArrowIcon size={14} />
+          </a>
+        )}
       </div>
     </div>
   )
@@ -476,6 +490,7 @@ function Products() {
 }
 
 function Stage() {
+  const passed = eventHasPassed()
   return (
     <section id="stage" className="border-y border-cream/14 bg-deep">
       <div className="mx-auto grid max-w-site gap-14 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr]">
@@ -517,11 +532,20 @@ function Stage() {
             First paid Stage Event
           </h3>
           <p className="mt-3 text-[15px] leading-relaxed text-cream">
-            The Stage goes premium: a ticketed, flagship session with longer
-            talks, and access reserved for ticket holders.{' '}
-            {EVENT.lineup === 'pending'
-              ? 'The lineup is announced in Discord first.'
-              : 'The lineup is confirmed.'}
+            {passed ? (
+              <>
+                The Stage went premium for the first paid session: longer talks
+                and access reserved for ticket holders. It has wrapped.
+              </>
+            ) : (
+              <>
+                The Stage goes premium: a ticketed, flagship session with
+                longer talks, and access reserved for ticket holders.{' '}
+                {EVENT.lineup === 'pending'
+                  ? 'The lineup is announced in Discord first.'
+                  : 'The lineup is confirmed.'}
+              </>
+            )}
           </p>
           <ul className="mt-6 space-y-2.5 text-[15px] text-cream">
             <li>{EVENT_DATE_LABEL}</li>
@@ -529,16 +553,30 @@ function Stage() {
               Doors {EVENT.startsAt} · close {EVENT.endsAt}
             </li>
             <li>{EVENT.venue}</li>
-            <li>Paid ticket — $29/month membership includes it</li>
+            <li>
+              {passed
+                ? 'Paid ticket — $29/month membership included it'
+                : 'Paid ticket — $29/month membership includes it'}
+            </li>
           </ul>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Button
-              href={MEMBERSHIP_URL}
-              external
-              data={trackAttrs(EVENTS.membership, 'stage')}
-            >
-              Get a ticket — $29
-            </Button>
+            {passed ? (
+              <Link
+                to="/archive"
+                className={buttonClasses({ size: 'sm' })}
+                {...trackAttrs(EVENTS.archive, 'stage')}
+              >
+                Stage archive
+              </Link>
+            ) : (
+              <Button
+                href={MEMBERSHIP_URL}
+                external
+                data={trackAttrs(EVENTS.membership, 'stage')}
+              >
+                Get a ticket — $29
+              </Button>
+            )}
             <Link
               to="/stage-event"
               className={buttonClasses({ variant: 'ghost' })}
@@ -644,7 +682,7 @@ function Faq() {
       />
 
       <div className="mt-10 space-y-3">
-        {FAQ.map((item, index) => (
+        {faqEntries().map((item, index) => (
           <details
             key={item.q}
             open={index === 0}
