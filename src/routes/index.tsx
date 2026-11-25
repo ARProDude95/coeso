@@ -158,11 +158,15 @@ const QUOTES: Quote[] = [
 function EventBar() {
   return (
     <div className="border-b border-cream/14 bg-moss">
-      <div className="mx-auto flex max-w-site items-center justify-center gap-x-2 px-3.5 py-2 text-center text-xs max-[375px]:flex-col max-[375px]:gap-y-1.5 sm:gap-x-3 sm:px-6 sm:py-2.5 sm:text-[13px] sm:text-left">
+      <div className="mx-auto flex max-w-site items-center justify-center gap-x-2 px-3.5 py-2 text-center text-xs max-[375px]:flex-col max-[375px]:gap-y-1.5 sm:px-4 sm:py-2.5 sm:text-left md:gap-x-3 md:px-6 md:text-[13px]">
         {/* Below `sm` the bar drops "Coeso". Under 375px the label and the
             ticket button stack instead of sharing a row: the row was fitting
             them by squeezing the label and pinning the pill to the padded
-            edge, which clipped the gold dot on the narrowest phones. */}
+            edge, which clipped the gold dot on the narrowest phones.
+            The row keeps the phone type size and gutters up to `md`, where the
+            13px step has room for the full label and the price sentence on one
+            line: at 640 the 13px row needed 577px inside 553px of space, so
+            both texts wrapped and the dot and pill were pushed to the edge. */}
         <span className="flex min-w-0 items-start gap-1.5 font-medium text-cream sm:items-center sm:gap-2">
           <span
             aria-hidden="true"
