@@ -236,7 +236,7 @@ const CHANNELS: Channel[] = [
 const GROUPS = [
   {
     group: 'Start here',
-    ids: ['welcome', 'announcements', 'courses', 'resources', 'promo'],
+    ids: ['general', 'welcome', 'announcements', 'courses', 'resources', 'promo'],
   },
   { group: 'Customise', ids: ['introduce', 'claim-roles'] },
   { group: 'Stages', ids: ['ticket'] },
@@ -253,7 +253,7 @@ const GROUPS = [
   },
   {
     group: 'Founders Hub',
-    ids: ['general', 'ask-founders', 'apply-investing', 'post-sales'],
+    ids: ['ask-founders', 'apply-investing', 'post-sales'],
   },
 ]
 
