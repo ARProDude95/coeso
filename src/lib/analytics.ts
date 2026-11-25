@@ -3,8 +3,13 @@
 
 export const UMAMI_SCRIPT = 'https://cloud.umami.is/script.js'
 
-/** Website ID from Umami Cloud (Settings -> Websites). Public by design. */
-export const UMAMI_WEBSITE_ID = ''
+/** Website ID from Umami Cloud (Settings -> Websites). Public by design, but
+   kept out of the repo: the value comes from the build environment, so set
+   `VITE_UMAMI_WEBSITE_ID` in `.env` (gitignored) before building or deploying.
+   Empty means the site stays silent — no script tag, no clicks recorded. */
+export const UMAMI_WEBSITE_ID = (
+  import.meta.env.VITE_UMAMI_WEBSITE_ID ?? ''
+).trim()
 
 /** Event names live here so the reports stay consistent. */
 export const EVENTS = {
