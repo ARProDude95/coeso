@@ -643,7 +643,10 @@ export function DiscordPanel() {
         ))}
       </div>
 
-      <div className="grid md:grid-cols-[240px_1fr] lg:h-[660px] lg:grid-cols-[56px_240px_1fr_240px]">
+      {/* 772px is the shortest panel that shows the whole channel list at lg:
+          the list needs 651px and its chrome takes 121px. At 660px the list
+          stopped at 539px, so its last rows sat below the fold. */}
+      <div className="grid md:grid-cols-[240px_1fr] lg:h-[772px] lg:grid-cols-[56px_240px_1fr_240px]">
         {/* Server rail */}
         <div className="hidden min-h-0 flex-col items-center gap-2 bg-dc-rail py-3 lg:flex">
           <span className="relative flex size-10 items-center justify-center rounded-2xl bg-moss font-serif text-[16px] text-cream">
