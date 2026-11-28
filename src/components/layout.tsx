@@ -11,7 +11,7 @@ export const MEMBERSHIP_URL = 'https://whop.com/checkout/plan_CbS5XQPO7YCnV'
 
 /** Live product: private job board for Coeso sales reps. */
 export const OFFERS_BOARD =
-  'https://site-cd776aec4b224473bcaf6d3d57f89cd1.freebuff.page/'
+  'https://coeso-offers-board-gzjzfv.freebuff.site/offers'
 
 const NAV = [
   { label: 'Home', to: '/', hash: undefined },
@@ -21,6 +21,7 @@ const NAV = [
   { label: 'Founder', to: '/', hash: 'founder' },
   { label: 'Join', to: '/', hash: 'join' },
   { label: 'Roster', to: '/roster', hash: undefined },
+  { label: 'Offers Board', href: OFFERS_BOARD },
 ] as const
 
 export function Logo({ className = 'h-9 w-auto' }: { className?: string }) {
@@ -123,16 +124,29 @@ export function SiteHeader({ active }: { active?: 'stage' }) {
           aria-label="Primary"
           className="hidden items-center gap-0.5 rounded-full border border-cream/14 bg-deep/60 p-1 xl:flex"
         >
-          {NAV.map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              hash={item.hash}
-              className={tabClass(item.label, item.hash)}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) =>
+            'href' in item ? (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener"
+                {...trackAttrs(EVENTS.offersBoard, 'header')}
+                className={tabClass(item.label)}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.label}
+                to={item.to}
+                hash={item.hash}
+                className={tabClass(item.label, item.hash)}
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="hidden items-center gap-4 lg:flex">
@@ -182,17 +196,31 @@ export function SiteHeader({ active }: { active?: 'stage' }) {
           className="border-t border-cream/14 px-6 pt-4 pb-6 xl:hidden"
         >
           <div className="flex flex-col items-start gap-1 text-[15px]">
-            {NAV.map((item) => (
-              <Link
-                key={item.label}
-                to={item.to}
-                hash={item.hash}
-                onClick={() => setOpen(false)}
-                className={tabClass(item.label, item.hash)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV.map((item) =>
+              'href' in item ? (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => setOpen(false)}
+                  {...trackAttrs(EVENTS.offersBoard, 'mobile-menu')}
+                  className={tabClass(item.label)}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  hash={item.hash}
+                  onClick={() => setOpen(false)}
+                  className={tabClass(item.label, item.hash)}
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
             <Link
               to="/stage-event"
               onClick={() => setOpen(false)}
@@ -235,6 +263,7 @@ const FOOTER_LINKS = [
   { label: 'Stage Event', to: '/stage-event', hash: undefined },
   { label: 'Archive', to: '/archive', hash: undefined },
   { label: 'Roster', to: '/roster', hash: undefined },
+  { label: 'Offers Board', href: OFFERS_BOARD },
 ] as const
 
 export function SiteFooter() {
@@ -252,16 +281,29 @@ export function SiteFooter() {
           aria-label="Footer"
           className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted md:justify-end"
         >
-          {FOOTER_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              hash={link.hash}
-              className="tap-target -my-0.5 transition hover:text-cream"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {FOOTER_LINKS.map((link) =>
+            'href' in link ? (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener"
+                {...trackAttrs(EVENTS.offersBoard, 'footer')}
+                className="tap-target -my-0.5 transition hover:text-cream"
+              >
+                {link.label}
+              </a>
+            ) : (
+              <Link
+                key={link.label}
+                to={link.to}
+                hash={link.hash}
+                className="tap-target -my-0.5 transition hover:text-cream"
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
           <a
             href={DISCORD}
             target="_blank"
