@@ -11,9 +11,9 @@ import { ArrowIcon } from './ui'
 
 /* Servers beside Coeso in the rail, each with its unread count. */
 const SERVERS = [
-  { initial: 'D', unread: 12 },
-  { initial: 'F', unread: 3 },
-  { initial: 'S', unread: 7 },
+  { initial: 'D', unread: 12, color: 'bg-dc-blurple' },
+  { initial: 'F', unread: 3, color: 'bg-dc-green' },
+  { initial: 'S', unread: 7, color: 'bg-gold' },
 ]
 
 type Message = { initials: string; name: string; time: string; body: string }
@@ -311,11 +311,13 @@ const MEMBER_GROUPS = [
   {
     label: 'Owner',
     count: 1,
+    color: 'bg-gold text-gold',
     members: [{ initials: 'AR', name: 'Aaryaman' }],
   },
   {
     label: 'Partner',
     count: 7,
+    color: 'bg-dc-blurple text-dc-blurple',
     members: [
       { initials: 'IL', name: '.ilya' },
       { initials: 'L', name: 'Luke' },
@@ -329,6 +331,7 @@ const MEMBER_GROUPS = [
   {
     label: 'Elite',
     count: 5,
+    color: 'bg-dc-link text-dc-link',
     members: [
       { initials: 'CV', name: 'Cyrus Vakil' },
       { initials: 'J', name: 'Jason' },
@@ -340,6 +343,7 @@ const MEMBER_GROUPS = [
   {
     label: 'Sales (HTS)',
     count: 203,
+    color: 'bg-dc-green text-dc-green',
     members: [
       { initials: 'SC', name: 'SupplierChen' },
       { initials: 'SM', name: 'Shadow Mind' },
@@ -357,8 +361,39 @@ function byId(id: string) {
 
 /* Text channels carry Discord's # glyph and stage channels a speaker, the
    way the real client marks them. */
+/* Per-channel emoji + colour, so the list reads like the real client's
+   coloured channel icons instead of a single grey #. */
+const CHANNEL_META: Record<string, { emoji: string; color: string }> = {
+  welcome: { emoji: '👋', color: 'text-dc-link' },
+  announcements: { emoji: '📢', color: 'text-gold' },
+  courses: { emoji: '📚', color: 'text-dc-muted' },
+  resources: { emoji: '🗂️', color: 'text-dc-muted' },
+  promo: { emoji: '📣', color: 'text-gold' },
+  introduce: { emoji: '🙋', color: 'text-dc-link' },
+  'claim-roles': { emoji: '🎭', color: 'text-dc-blurple' },
+  ticket: { emoji: '🔊', color: 'text-dc-green' },
+  'sales-wins': { emoji: '🏆', color: 'text-gold' },
+  scripts: { emoji: '📝', color: 'text-dc-muted' },
+  'offer-announcement': { emoji: '💰', color: 'text-gold' },
+  'sales-general': { emoji: '💬', color: 'text-dc-link' },
+  'sales-roleplays': { emoji: '🎭', color: 'text-dc-blurple' },
+  'sales-talk': { emoji: '🗣️', color: 'text-dc-link' },
+  general: { emoji: '🌐', color: 'text-dc-green' },
+  'ask-founders': { emoji: '❓', color: 'text-dc-link' },
+  'apply-investing': { emoji: '📈', color: 'text-gold' },
+  'post-sales': { emoji: '📮', color: 'text-dc-muted' },
+}
+
+function channelEmoji(id: string) {
+  return CHANNEL_META[id]?.emoji ?? '#'
+}
+
+function channelColor(id: string) {
+  return CHANNEL_META[id]?.color ?? 'text-dc-faint'
+}
+
 function glyph(id: string) {
-  return id === 'ticket' ? '🔊' : '#'
+  return channelEmoji(id)
 }
 
 /* Monochrome line icons for the panel chrome — the real client's header is a
@@ -635,7 +670,7 @@ export function DiscordPanel() {
                 : 'text-dc-muted'
             }`}
           >
-            <span aria-hidden="true" className="text-dc-faint">
+            <span aria-hidden="true" className={channelColor(id)}>
               {glyph(id)}
             </span>
             {byId(id).name}
@@ -659,7 +694,9 @@ export function DiscordPanel() {
           <span aria-hidden="true" className="h-px w-6 bg-dc-line" />
           {SERVERS.map((server) => (
             <span key={server.initial} className="relative">
-              <span className="flex size-10 items-center justify-center rounded-full bg-dc-side text-[12px] font-semibold text-dc-muted">
+              <span
+                className={`flex size-10 items-center justify-center rounded-full text-[12px] font-semibold text-white ${server.color}`}
+              >
                 {server.initial}
               </span>
               <span
@@ -718,7 +755,7 @@ export function DiscordPanel() {
                         >
                           <span
                             aria-hidden="true"
-                            className="w-4 shrink-0 text-center text-[15px] leading-none text-dc-faint"
+                            className={`w-4 shrink-0 text-center text-[15px] leading-none ${channelColor(id)}`}
                           >
                             {glyph(id)}
                           </span>
@@ -765,7 +802,7 @@ export function DiscordPanel() {
             <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[15px] font-semibold text-dc-text">
               <span
                 aria-hidden="true"
-                className="text-[18px] leading-none text-dc-faint"
+                className={`text-[18px] leading-none ${channelColor(active.id)}`}
               >
                 {glyph(active.id)}
               </span>
@@ -804,7 +841,7 @@ export function DiscordPanel() {
                 <div className="flex w-full max-w-[300px] flex-col items-center gap-2 rounded-lg border border-dc-line bg-dc-side px-6 py-6 text-center">
                   <span
                     aria-hidden="true"
-                    className="flex size-12 items-center justify-center rounded-full bg-dc-rail text-[20px] leading-none text-dc-muted"
+                    className={`flex size-12 items-center justify-center rounded-full bg-dc-rail text-[20px] leading-none ${channelColor(active.id)}`}
                   >
                     {glyph(active.id)}
                   </span>
@@ -949,7 +986,9 @@ export function DiscordPanel() {
                     key={member.name}
                     className="flex items-center gap-2 rounded px-1 py-1 transition hover:bg-dc-hover/60"
                   >
-                    <span className="relative flex size-6 shrink-0 items-center justify-center rounded-full bg-dc-rail text-[9px] font-semibold text-dc-muted">
+                    <span
+                      className={`relative flex size-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white ${group.color.split(' ')[0]}`}
+                    >
                       {member.initials}
                       <span
                         aria-hidden="true"
