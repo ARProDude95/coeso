@@ -1906,6 +1906,82 @@ async function subscription(request, env) {
   });
 }
 
+/**
+ * Switch the workspace to another plan directly, with no payment provider:
+ * the owner picks a plan and the workspace (plus its subscription row) moves
+ * to it. A plan that cannot hold what the workspace already has is refused
+ * with 409 naming the limit, rather than silently leaving the tenant over.
+ */
+async function changePlan(request, env) {
+  const { ctx, userId, ws } = await ctxOf(request, env);
+  requireRole(ctx, 'owner');
+  const body = await readJson(request);
+  const code = trimmed(body.planCode);
+  if (!code) throw badRequest('planCode is required');
+
+  const db = env.DB;
+  const plan = await one(
+    db,
+    'SELECT id, code, name, max_reps, max_members FROM plans WHERE code = ?',
+    [code],
+  );
+  if (!plan) throw badRequest(`Unknown plan "${code}"`);
+
+  const counts = await one(
+    db,
+    `SELECT (SELECT COUNT(*) FROM reps WHERE workspace_id = ? AND deleted_at IS NULL) AS reps,
+            (SELECT COUNT(*) FROM memberships WHERE workspace_id = ?) AS members`,
+    [ws, ws],
+  );
+  const reps = counts ? counts.reps : 0;
+  const members = counts ? counts.members : 0;
+  if (plan.max_reps != null && reps > plan.max_reps) {
+    throw conflict(
+      `${plan.name} allows ${plan.max_reps} reps and this workspace has ${reps}. Remove reps before switching.`,
+      { limit: 'reps', max: plan.max_reps, actual: reps },
+    );
+  }
+  if (plan.max_members != null && members > plan.max_members) {
+    throw conflict(
+      `${plan.name} allows ${plan.max_members} members and this workspace has ${members}. Remove members before switching.`,
+      { limit: 'members', max: plan.max_members, actual: members },
+    );
+  }
+
+  await exec(db, 'UPDATE workspaces SET plan_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [plan.id, ws]);
+  const existing = await one(
+    db,
+    'SELECT id FROM subscriptions WHERE workspace_id = ? ORDER BY id DESC LIMIT 1',
+    [ws],
+  );
+  if (existing) {
+    await exec(
+      db,
+      `UPDATE subscriptions
+          SET plan_id = ?, status = 'active', provider = NULL, current_period_end = NULL,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?`,
+      [plan.id, existing.id],
+    );
+  } else {
+    await exec(
+      db,
+      "INSERT INTO subscriptions (workspace_id, plan_id, status) VALUES (?, ?, 'active')",
+      [ws, plan.id],
+    );
+  }
+  await audit(db, ws, userId, 'UPDATE', 'workspace', ws, { plan: plan.code });
+
+  return json({
+    planCode: plan.code,
+    planName: plan.name,
+    status: 'ACTIVE',
+    trialEndsAt: null,
+    currentPeriodEnd: null,
+    provider: null,
+  });
+}
+
 // ------------------------------------------------------------------ digest
 
 async function digest(request, env) {
@@ -2937,11 +3013,16 @@ export async function handleCore(request, env) {
   if (has(segments, 'billing', 'plans') && method === 'GET') return listPlans(request, env);
   if (has(segments, 'billing', 'subscription') && method === 'GET') return subscription(request, env);
   if (has(segments, 'billing', 'checkout') && method === 'POST') {
-    throw unavailable('Payment checkout (no billing provider is configured)');
+    // No card processor is wired up in this deployment. BILLING_NOT_CONFIGURED
+    // is the code the Settings screen keys its "payments not set up" message
+    // off; the Switch path below still moves a workspace between plans.
+    throw new ApiError(
+      501,
+      'BILLING_NOT_CONFIGURED',
+      'Card payments are not set up on this server yet — use Switch to change plan without payment.',
+    );
   }
-  if (has(segments, 'billing', 'plan') && method === 'POST') {
-    throw unavailable('Plan changes (no billing provider is configured)');
-  }
+  if (has(segments, 'billing', 'plan') && method === 'POST') return changePlan(request, env);
 
   // ------------------------------------------------------------- digest
   if (a === 'digest' && len === 1 && method === 'GET') return digest(request, env);
@@ -3022,11 +3103,13 @@ export async function handleCore(request, env) {
     if (method === 'GET') return discordSettings(request, env);
     if (method === 'PUT') return saveDiscordSettings(request, env);
   }
+  // 503 (not 501): the sign-in screen already carries copy for "not
+  // configured", and shows a raw message for anything else.
   if (has(segments, 'auth', 'discord', 'url') && method === 'GET') {
-    throw unavailable('Discord sign-in (no Discord application is configured)');
+    throw new ApiError(503, 'NOT_AVAILABLE', 'Discord sign-in is not configured on this server');
   }
   if (has(segments, 'auth', 'discord') && method === 'POST') {
-    throw unavailable('Discord sign-in (no Discord application is configured)');
+    throw new ApiError(503, 'NOT_AVAILABLE', 'Discord sign-in is not configured on this server');
   }
 
   return null;

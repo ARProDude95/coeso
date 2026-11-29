@@ -32,10 +32,21 @@ export default function LoginPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Password managers and browser autofill can fill the inputs without
+    // firing React's change event, leaving state empty while the fields look
+    // filled — the button then appears to do nothing. Prefer state, fall back
+    // to what is actually in the form.
+    const data = new FormData(e.currentTarget as HTMLFormElement);
+    const emailValue = (email || String(data.get('email') ?? '')).trim();
+    const passwordValue = password || String(data.get('password') ?? '');
+    if (!emailValue || !passwordValue) {
+      setError('Enter your email and password.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const auth = await login(email.trim(), password);
+      const auth = await login(emailValue, passwordValue);
       saveSession(auth.token, auth.user);
       navigate('/workspaces');
     } catch (err) {
@@ -79,6 +90,7 @@ export default function LoginPage() {
               <label htmlFor="email">Email</label>
               <input
                 id="email"
+                name="email"
                 type="email"
                 autoComplete="email"
                 value={email}
@@ -91,6 +103,7 @@ export default function LoginPage() {
               <label htmlFor="password">Password</label>
               <input
                 id="password"
+                name="password"
                 type="password"
                 autoComplete="current-password"
                 value={password}

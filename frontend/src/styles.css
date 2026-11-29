@@ -9,13 +9,17 @@
   --bg-raised: #1a1510;
   --bg-overlay: #211a14;
   --bg-hover: #2a2118;
+  /* one step above --bg-overlay: menus, popovers and modals sit on their own
+     layer so a dropdown never reads as "just another card" */
+  --bg-elevated: #2b2119;
   --border: #2e251c;
   --border-strong: #40331f;
 
   /* type */
   --text: #f2ebdd;
   --text-dim: #ab9d88;
-  --text-faint: #7a6d5a;
+  /* lifted from #7a6d5a: faint text at 11–12px measured 3.4:1 on --bg */
+  --text-faint: #8b7d68;
 
   /* brand — --accent is the single white-label knob (Layout sets it from
      workspace branding); every other accent surface is DERIVED from it with
@@ -52,6 +56,9 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.55);
   --shadow-lg: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+  /* a 1px light on the top edge — surfaces read as lit material rather than
+     flat swatches. Applied together with the drop shadows above. */
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
 
   /* motion */
@@ -83,6 +90,7 @@ body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.55;
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -103,14 +111,14 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.018em;
   line-height: 1.2;
   margin: 0 0 0.5rem;
   color: var(--text);
   text-wrap: balance;
 }
 
-h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.95rem); }
+h1 { font-size: clamp(1.55rem, 1.15rem + 1.15vw, 2.05rem); }
 h2 { font-size: 1.2rem; }
 h3 { font-size: 1.05rem; }
 h4 { font-size: 0.95rem; }
@@ -140,13 +148,14 @@ button {
 
 input, select, textarea {
   font-family: inherit;
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   background: rgba(0, 0, 0, 0.28);
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: 0.58rem 0.75rem;
+  padding: 0.6rem 0.78rem;
   width: 100%;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.34);
   transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease),
     background var(--speed) var(--ease);
 }
@@ -159,7 +168,8 @@ input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
   background: rgba(0, 0, 0, 0.4);
-  box-shadow: var(--ring);
+  /* the ring replaces the inset shadow so focus reads as "lifted out" */
+  box-shadow: var(--ring), inset 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 select {
@@ -207,11 +217,11 @@ label {
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: 0.55rem 1rem;
+  padding: 0.58rem 1.05rem;
   font-weight: 550;
   line-height: 1.2;
   white-space: nowrap;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--edge);
   transition: transform var(--speed) var(--ease), background var(--speed) var(--ease),
     border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease),
     color var(--speed) var(--ease);
@@ -221,17 +231,29 @@ label {
 .btn:active { transform: translateY(0); box-shadow: none; }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  background:
+    radial-gradient(130% 150% at 50% 0%, rgba(255, 255, 255, 0.32), transparent 58%),
+    linear-gradient(180deg, var(--accent-strong), var(--accent));
   border-color: var(--accent);
   color: var(--accent-ink);
   font-weight: 650;
-  box-shadow: 0 6px 16px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 16px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, #f0d196, var(--accent-strong));
+  background:
+    radial-gradient(130% 150% at 50% 0%, rgba(255, 255, 255, 0.38), transparent 58%),
+    linear-gradient(180deg, #f4d79f, var(--accent-strong));
   border-color: var(--accent-strong);
-  box-shadow: 0 10px 22px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 22px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* the global .btn:active strips the shadow — primary keeps a pressed edge */
+.btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px -4px var(--accent-glow), inset 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
 .btn-danger { color: var(--danger); border-color: var(--border-strong); }
@@ -249,16 +271,20 @@ label {
 /* ------------------------------------------------------------------- cards */
 
 .card {
-  background: linear-gradient(180deg, var(--bg-overlay), var(--bg-raised));
+  background: linear-gradient(180deg, #241d15, var(--bg-raised));
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.1rem 1.2rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--edge);
   transition: border-color var(--speed) var(--ease), transform var(--speed) var(--ease),
     box-shadow var(--speed) var(--ease);
 }
 
-.card-hover:hover { border-color: var(--accent-line); transform: translateY(-2px); box-shadow: var(--shadow); }
+.card-hover:hover {
+  border-color: var(--accent-line);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow), 0 16px 36px -24px var(--accent-glow), var(--edge);
+}
 
 /* ------------------------------------------------------------------- pills */
 
@@ -329,6 +355,8 @@ label {
   background: rgba(16, 13, 10, 0.82);
   backdrop-filter: saturate(150%) blur(12px);
   -webkit-backdrop-filter: saturate(150%) blur(12px);
+  /* hairline of light along the bar, then a long cast shadow onto the page */
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.035), 0 20px 44px -34px rgba(0, 0, 0, 0.95);
 }
 
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; margin-right: 0.35rem; flex-shrink: 0; }
@@ -369,6 +397,7 @@ label {
   background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   /* The 11-item pill row is wider than a laptop header: it shrinks and
      scrolls INSIDE its pill instead of stretching the topnav past the
      viewport (which pushed the workspace switcher and account menu
@@ -527,10 +556,10 @@ label {
   right: 0;
   top: calc(100% + 10px);
   min-width: 245px;
-  background: var(--bg-overlay);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), var(--edge);
   padding: 0.4rem;
   z-index: 40;
   animation: pop-in 140ms var(--ease);
@@ -573,7 +602,7 @@ label {
 .pop-item.pop-danger:hover { background: var(--danger-soft); color: var(--danger); }
 .pop-item:focus-visible { outline: none; box-shadow: var(--ring); }
 
-.page { padding: 1.6rem 1.5rem 3rem; max-width: 1240px; width: 100%; margin: 0 auto; flex: 1; }
+.page { padding: 1.8rem 1.6rem 3.25rem; max-width: 1260px; width: 100%; margin: 0 auto; flex: 1; }
 
 .page-header {
   display: flex;
@@ -597,8 +626,8 @@ label {
 .stats-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 0.85rem;
-  margin-bottom: 1.5rem;
+  gap: 1rem;
+  margin-bottom: 1.6rem;
 }
 
 .stat {
@@ -608,7 +637,7 @@ label {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.95rem 1.1rem 1rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--edge);
 }
 
 /* accent hairline that reads as a data marker */
@@ -617,19 +646,20 @@ label {
   position: absolute;
   left: 1.1rem;
   bottom: 0.7rem;
-  width: 26px;
+  width: 34px;
   height: 2px;
   border-radius: 2px;
-  background: var(--accent-line);
+  background: linear-gradient(90deg, var(--accent), transparent);
 }
 
 .stat .stat-value {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.85rem;
+  font-size: 1.9rem;
   line-height: 1.1;
   color: var(--accent);
-  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
   margin-bottom: 0.3rem;
 }
 
@@ -653,7 +683,7 @@ label {
   padding: 1.1rem;
   position: sticky;
   top: 4.6rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), var(--edge);
 }
 
 .filter-group { margin-bottom: 1.15rem; }
@@ -683,18 +713,24 @@ label {
     background var(--speed) var(--ease);
 }
 
-.chip:hover { border-color: var(--accent-line); color: var(--text); }
+.chip:hover {
+  border-color: var(--accent-line);
+  background: var(--bg-hover);
+  color: var(--text);
+  transform: translateY(-1px);
+}
 
 .chip.selected {
   background: linear-gradient(180deg, var(--accent-strong), var(--accent));
   border-color: var(--accent);
   color: var(--accent-ink);
   font-weight: 650;
+  box-shadow: var(--edge), 0 4px 10px -6px var(--accent-glow);
 }
 
 /* ------------------------------------------------------------------- grids */
 
-.rep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
+.rep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.1rem; }
 
 .rep-card { display: flex; flex-direction: column; gap: 0.6rem; }
 
@@ -772,9 +808,9 @@ label {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(8, 6, 4, 0.66);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background: rgba(8, 6, 4, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -785,7 +821,7 @@ label {
 }
 
 .modal {
-  background: linear-gradient(180deg, var(--bg-overlay), var(--bg-raised));
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-raised));
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 1.4rem 1.5rem 1.5rem;
@@ -793,7 +829,7 @@ label {
   max-width: 500px;
   max-height: 88vh;
   overflow-y: auto;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), var(--edge);
   animation: slide-up 180ms var(--ease);
 }
 
@@ -843,9 +879,11 @@ label {
   text-align: center;
   color: var(--text-dim);
   padding: 3.5rem 1.5rem;
-  border: 1px dashed var(--border-strong);
+  border: 1px dashed color-mix(in srgb, var(--accent) 30%, var(--border-strong));
   border-radius: var(--radius);
-  background: rgba(0, 0, 0, 0.16);
+  background:
+    radial-gradient(340px 170px at 50% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%),
+    rgba(0, 0, 0, 0.16);
 }
 
 .empty-state .empty-title {
@@ -920,6 +958,21 @@ label {
     radial-gradient(600px 420px at 20% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
     linear-gradient(160deg, var(--bg-overlay), var(--bg));
 }
+
+/* fine ruled grid over the brand panel — texture without an image asset */
+.auth-aside::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 46px);
+  -webkit-mask-image: radial-gradient(120% 90% at 30% 20%, #000 10%, transparent 78%);
+  mask-image: radial-gradient(120% 90% at 30% 20%, #000 10%, transparent 78%);
+  pointer-events: none;
+}
+
+.auth-aside > * { position: relative; }
 
 .auth-aside .aside-brand {
   display: inline-flex;
@@ -1195,6 +1248,8 @@ label {
 .page > *:nth-child(2) { animation-delay: 40ms; }
 .page > *:nth-child(3) { animation-delay: 80ms; }
 .page > *:nth-child(4) { animation-delay: 120ms; }
+.page > *:nth-child(5) { animation-delay: 160ms; }
+.page > *:nth-child(6) { animation-delay: 200ms; }
 
 /* ------------------------------------------------------ pipeline board (P8) */
 
@@ -1355,6 +1410,12 @@ label {
   .brand-by { display: none; }
   .topnav .nav-end { margin-left: auto; }
   .page { padding: 1.1rem 0.9rem 2.5rem; }
+  /* touch targets: nothing interactive stays at its desktop height */
+  .btn { min-height: 42px; padding: 0.7rem 1.1rem; }
+  .btn-sm { min-height: 36px; }
+  .mainnav a { padding: 0.6rem 0.95rem; }
+  .pop-item { padding: 0.7rem 0.7rem; }
+  .chip { padding: 0.34rem 0.8rem; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 0.7rem; }
   .stats-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 }
