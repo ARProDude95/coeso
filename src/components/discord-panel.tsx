@@ -311,13 +311,13 @@ const MEMBER_GROUPS = [
   {
     label: 'Owner',
     count: 1,
-    color: 'bg-gold text-gold',
+    color: 'bg-gold',
     members: [{ initials: 'AR', name: 'Aaryaman' }],
   },
   {
     label: 'Partner',
     count: 7,
-    color: 'bg-dc-blurple text-dc-blurple',
+    color: 'bg-dc-blurple',
     members: [
       { initials: 'IL', name: '.ilya' },
       { initials: 'L', name: 'Luke' },
@@ -331,7 +331,7 @@ const MEMBER_GROUPS = [
   {
     label: 'Elite',
     count: 5,
-    color: 'bg-dc-link text-dc-link',
+    color: 'bg-dc-link',
     members: [
       { initials: 'CV', name: 'Cyrus Vakil' },
       { initials: 'J', name: 'Jason' },
@@ -343,7 +343,7 @@ const MEMBER_GROUPS = [
   {
     label: 'Sales (HTS)',
     count: 203,
-    color: 'bg-dc-green text-dc-green',
+    color: 'bg-dc-green',
     members: [
       { initials: 'SC', name: 'SupplierChen' },
       { initials: 'SM', name: 'Shadow Mind' },
@@ -359,41 +359,33 @@ function byId(id: string) {
   return CHANNELS.find((channel) => channel.id === id) ?? CHANNELS[0]
 }
 
-/* Text channels carry Discord's # glyph and stage channels a speaker, the
-   way the real client marks them. */
-/* Per-channel emoji + colour, so the list reads like the real client's
-   coloured channel icons instead of a single grey #. */
-const CHANNEL_META: Record<string, { emoji: string; color: string }> = {
-  welcome: { emoji: '👋', color: 'text-dc-link' },
-  announcements: { emoji: '📢', color: 'text-gold' },
-  courses: { emoji: '📚', color: 'text-dc-muted' },
-  resources: { emoji: '🗂️', color: 'text-dc-muted' },
-  promo: { emoji: '📣', color: 'text-gold' },
-  introduce: { emoji: '🙋', color: 'text-dc-link' },
-  'claim-roles': { emoji: '🎭', color: 'text-dc-blurple' },
-  ticket: { emoji: '🔊', color: 'text-dc-green' },
-  'sales-wins': { emoji: '🏆', color: 'text-gold' },
-  scripts: { emoji: '📝', color: 'text-dc-muted' },
-  'offer-announcement': { emoji: '💰', color: 'text-gold' },
-  'sales-general': { emoji: '💬', color: 'text-dc-link' },
-  'sales-roleplays': { emoji: '🎭', color: 'text-dc-blurple' },
-  'sales-talk': { emoji: '🗣️', color: 'text-dc-link' },
-  general: { emoji: '🌐', color: 'text-dc-green' },
-  'ask-founders': { emoji: '❓', color: 'text-dc-link' },
-  'apply-investing': { emoji: '📈', color: 'text-gold' },
-  'post-sales': { emoji: '📮', color: 'text-dc-muted' },
+/* Each channel carries its own emoji, so the list reads like the real client's
+   coloured channel icons instead of a single grey #. Emoji are already colour
+   glyphs, so there is no separate colour to set — a `text-*` class on one is a
+   no-op. */
+const CHANNEL_EMOJI: Record<string, string> = {
+  welcome: '👋',
+  announcements: '📢',
+  courses: '📚',
+  resources: '🗂️',
+  promo: '📣',
+  introduce: '🙋',
+  'claim-roles': '🎭',
+  ticket: '🔊',
+  'sales-wins': '🏆',
+  scripts: '📝',
+  'offer-announcement': '💰',
+  'sales-general': '💬',
+  'sales-roleplays': '🎭',
+  'sales-talk': '🗣️',
+  general: '🌐',
+  'ask-founders': '❓',
+  'apply-investing': '📈',
+  'post-sales': '📮',
 }
 
 function channelEmoji(id: string) {
-  return CHANNEL_META[id]?.emoji ?? '#'
-}
-
-function channelColor(id: string) {
-  return CHANNEL_META[id]?.color ?? 'text-dc-faint'
-}
-
-function glyph(id: string) {
-  return channelEmoji(id)
+  return CHANNEL_EMOJI[id] ?? '#'
 }
 
 /* Monochrome line icons for the panel chrome — the real client's header is a
@@ -670,9 +662,7 @@ export function DiscordPanel() {
                 : 'text-dc-muted'
             }`}
           >
-            <span aria-hidden="true" className={channelColor(id)}>
-              {glyph(id)}
-            </span>
+            <span aria-hidden="true">{channelEmoji(id)}</span>
             {byId(id).name}
           </button>
         ))}
@@ -755,9 +745,9 @@ export function DiscordPanel() {
                         >
                           <span
                             aria-hidden="true"
-                            className={`w-4 shrink-0 text-center text-[15px] leading-none ${channelColor(id)}`}
+                            className="w-4 shrink-0 text-center text-[15px] leading-none"
                           >
-                            {glyph(id)}
+                            {channelEmoji(id)}
                           </span>
                           <span className="truncate">{channel.name}</span>
                         </button>
@@ -800,11 +790,8 @@ export function DiscordPanel() {
         <div className="flex h-[300px] min-h-0 min-w-0 flex-col bg-dc-chat sm:h-[360px] lg:h-auto">
           <div className="flex items-center gap-3 border-b border-dc-line px-3 py-2 sm:px-4">
             <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[15px] font-semibold text-dc-text">
-              <span
-                aria-hidden="true"
-                className={`text-[18px] leading-none ${channelColor(active.id)}`}
-              >
-                {glyph(active.id)}
+              <span aria-hidden="true" className="text-[18px] leading-none">
+                {channelEmoji(active.id)}
               </span>
               <span className="truncate">{active.name}</span>
             </span>
@@ -841,9 +828,9 @@ export function DiscordPanel() {
                 <div className="flex w-full max-w-[300px] flex-col items-center gap-2 rounded-lg border border-dc-line bg-dc-side px-6 py-6 text-center">
                   <span
                     aria-hidden="true"
-                    className={`flex size-12 items-center justify-center rounded-full bg-dc-rail text-[20px] leading-none ${channelColor(active.id)}`}
+                    className="flex size-12 items-center justify-center rounded-full bg-dc-rail text-[20px] leading-none"
                   >
-                    {glyph(active.id)}
+                    {channelEmoji(active.id)}
                   </span>
                   <div className="mt-1 text-[16px] font-semibold text-dc-text">
                     {active.name}
@@ -987,7 +974,7 @@ export function DiscordPanel() {
                     className="flex items-center gap-2 rounded px-1 py-1 transition hover:bg-dc-hover/60"
                   >
                     <span
-                      className={`relative flex size-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white ${group.color.split(' ')[0]}`}
+                      className={`relative flex size-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white ${group.color}`}
                     >
                       {member.initials}
                       <span
