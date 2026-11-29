@@ -142,6 +142,22 @@
   --color-dc-link: #00a8fc;
   --color-dc-green: #23a55a;
 
+  /* Role colours for the member list and chat: pastel names on the dark
+     list, saturated pills beside them. Each name clears 5:1 on #2b2d31 and
+     white on each tag clears 4.5:1. */
+  --color-dc-role-green: #63dc83;
+  --color-dc-role-purple: #b594f7;
+  --color-dc-role-pink: #f18ab9;
+  --color-dc-role-blue: #84b6ff;
+  --color-dc-tag-green: #1f7a45;
+  --color-dc-tag-purple: #5b48c9;
+  --color-dc-tag-pink: #a53a63;
+  --color-dc-tag-blue: #2b6bb5;
+  --color-dc-boost: #a855e8;
+  --color-dc-boost-deep: #7433b5;
+  --color-dc-highlight: #7c50cf;
+  --color-dc-danger: #f2555f;
+
   --font-sans: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-serif: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
 
@@ -317,6 +333,32 @@
 
   .marquee:hover .marquee-track {
     animation-play-state: paused;
+  }
+
+  /* Discord preview: its three scroll areas use the client's thin dark bar
+     instead of the platform's bright default, which cut a white stripe across
+     the panel. */
+  .dc-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-dc-rail) transparent;
+  }
+
+  .dc-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .dc-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .dc-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--color-dc-rail);
+  }
+
+  .dc-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--color-dc-raise);
   }
 
   /* Discord preview: messages arrive one after another once on screen. */

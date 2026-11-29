@@ -16,7 +16,15 @@ const SERVERS = [
   { initial: 'S', unread: 7, color: 'bg-gold' },
 ]
 
-type Message = { initials: string; name: string; time: string; body: string }
+type Message = {
+  initials: string
+  name: string
+  time: string
+  body: string
+  /* A reply shows the line it answers above the message, the way the real
+     client folds a quoted message in. */
+  reply?: { name: string; body: string }
+}
 
 type Channel = {
   id: string
@@ -201,6 +209,7 @@ const CHANNELS: Channel[] = [
         name: 'Adam',
         time: '4:27 AM',
         body: 'Home services — HVAC. I need someone who can start booking this week.',
+        reply: { name: 'Jason', body: 'What vertical is it in?' },
       },
       {
         initials: 'CV',
@@ -310,7 +319,14 @@ const TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
 /* The member list mirrors the real client: a role-coloured name, a small role
    pill beside it, and an optional one-line note under it — not a plain grey
    name. */
-type Member = { initials: string; name: string; note?: string }
+type Member = {
+  initials: string
+  name: string
+  note?: string
+  /* Two people in the list sit in a stage, so their row carries the client's
+     purple highlight. */
+  highlight?: boolean
+}
 type MemberGroup = {
   label: string
   count: number
@@ -318,6 +334,8 @@ type MemberGroup = {
   nameClass: string
   tag: string
   tagClass: string
+  /* Small glyph that sits inside the role pill and on the avatar badge. */
+  icon: string
   members: Member[]
   more?: number
 }
@@ -326,19 +344,21 @@ const MEMBER_GROUPS: MemberGroup[] = [
   {
     label: 'Owner',
     count: 1,
-    color: 'bg-gold',
-    nameClass: 'text-gold',
+    color: 'bg-dc-tag-green',
+    nameClass: 'text-dc-role-green',
     tag: 'OWNER',
-    tagClass: 'bg-gold text-forest',
+    tagClass: 'bg-dc-tag-green text-white',
+    icon: '♛',
     members: [{ initials: 'AR', name: 'Aaryaman', note: 'Founder · Coeso' }],
   },
   {
     label: 'Partner',
     count: 7,
-    color: 'bg-dc-blurple',
-    nameClass: 'text-dc-blurple',
+    color: 'bg-dc-tag-purple',
+    nameClass: 'text-dc-role-purple',
     tag: 'PARTNER',
-    tagClass: 'bg-dc-blurple text-white',
+    tagClass: 'bg-dc-tag-purple text-white',
+    icon: '◆',
     members: [
       { initials: 'IL', name: '.ilya', note: 'Home services offers' },
       { initials: 'L', name: 'Luke', note: 'Cold email closers' },
@@ -352,25 +372,32 @@ const MEMBER_GROUPS: MemberGroup[] = [
   {
     label: 'Elite',
     count: 5,
-    color: 'bg-dc-link',
-    nameClass: 'text-dc-link',
+    color: 'bg-dc-tag-pink',
+    nameClass: 'text-dc-role-pink',
     tag: 'ELITE',
-    tagClass: 'bg-dc-link text-forest',
+    tagClass: 'bg-dc-tag-pink text-white',
+    icon: '✦',
     members: [
-      { initials: 'CV', name: 'Cyrus Vakil', note: 'Closers on call' },
+      {
+        initials: 'CV',
+        name: 'Cyrus Vakil',
+        note: 'Closers on call',
+        highlight: true,
+      },
       { initials: 'J', name: 'Jason' },
       { initials: 'K', name: 'Kian', note: 'Booked two calls' },
-      { initials: 'T', name: 'Tobi' },
+      { initials: 'T', name: 'Tobi', highlight: true },
       { initials: 'E', name: 'Elena' },
     ],
   },
   {
     label: 'Sales (HTS)',
     count: 203,
-    color: 'bg-dc-green',
-    nameClass: 'text-dc-green',
+    color: 'bg-dc-tag-blue',
+    nameClass: 'text-dc-role-blue',
     tag: 'SALES',
-    tagClass: 'bg-dc-green text-white',
+    tagClass: 'bg-dc-tag-blue text-white',
+    icon: '▲',
     members: [
       { initials: 'SC', name: 'SupplierChen' },
       { initials: 'SM', name: 'Shadow Mind' },
@@ -389,6 +416,7 @@ type RoleTag = {
   tagClass: string
   nameClass: string
   color: string
+  icon: string
 }
 
 const ROLE_BY_NAME: Record<string, RoleTag> = Object.fromEntries(
@@ -400,6 +428,7 @@ const ROLE_BY_NAME: Record<string, RoleTag> = Object.fromEntries(
         tagClass: group.tagClass,
         nameClass: group.nameClass,
         color: group.color,
+        icon: group.icon,
       },
     ]),
   ),
@@ -484,6 +513,30 @@ const PANEL_ICONS: Record<string, string[]> = {
     'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z',
     'M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1z',
   ],
+  home: ['M3 11.5 12 3l9 8.5', 'M5 10v10h14V10'],
+  invite: [
+    'M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2',
+    'M8.5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
+    'M19 8v6M16 11h6',
+  ],
+  calendar: ['M4 5h16v16H4z', 'M8 2v4M16 2v4M4 10h16'],
+  stage: [
+    'M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z',
+    'M14 8a5 5 0 0 1 0 8',
+    'M17 5a9 9 0 0 1 0 14',
+  ],
+  gear: [
+    'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+    'M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  ],
+  micOff: [
+    'M3 3l18 18',
+    'M9 9v3a3 3 0 0 0 4.6 2.6',
+    'M15 12V5a3 3 0 0 0-5.9-.7',
+    'M19 11a7 7 0 0 1-10.8 5.9',
+    'M12 18v3',
+  ],
+  image: ['M4 5h16v14H4z', 'M4 16l5-5 4 4 2-2 5 5', 'M15 9h.01'],
 }
 
 function PanelIcon({
@@ -601,8 +654,8 @@ export function DiscordPanel() {
   }, [activeId, arrivals])
 
   /* On load the sidebar starts at the top of its list, on the first group
-     header. Following the open channel there used to scroll the list until it
-     hit its limit, which left the top edge part-way through a group — a row
+     header. Following the open channel used to scroll the list until it hit
+     its limit, which left the top edge part-way through a group — a row
      sliced in half and no header above the highlight. Only switches after
      load move the list, and they land on the channel's group header so the
      list never settles mid-group. */
@@ -672,29 +725,19 @@ export function DiscordPanel() {
 
   /* Switching channels replays the message animation (remount via key). */
   const channelClass = (id: string) =>
-    `flex w-full items-center gap-1.5 rounded px-1.5 py-[5px] text-left text-[13px] leading-snug transition ${
+    `flex w-full items-center gap-1.5 rounded px-1.5 py-[3px] text-left text-[13px] leading-snug transition ${
       id === activeId
-        ? 'bg-dc-hover text-dc-text'
-        : 'text-dc-muted hover:bg-dc-hover/50 hover:text-dc-text'
+        ? 'bg-dc-raise text-dc-text'
+        : 'text-dc-muted hover:bg-dc-hover/60 hover:text-dc-text'
     }`
 
   return (
     <figure
       ref={figure}
-      className={`overflow-hidden rounded-card border border-dc-line bg-dc-chat ${
+      className={`relative overflow-hidden rounded-card border border-dc-line bg-dc-chat ${
         live ? 'discord-live' : ''
       }`}
     >
-      <figcaption className="flex items-center justify-between gap-3 bg-dc-rail px-4 py-1.5">
-        <span aria-hidden="true" className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-dc-faint/70" />
-          <span className="size-2 rounded-full bg-dc-faint/50" />
-          <span className="size-2 rounded-full bg-dc-faint/35" />
-        </span>
-        <span className="text-[10px] font-semibold tracking-[0.14em] text-dc-faint uppercase">
-          Coeso · Discord
-        </span>
-      </figcaption>
       <p className="sr-only">
         Preview of the Coeso Discord server: server rail, channel list, the open
         channel and its conversation, and the member list.
@@ -715,9 +758,7 @@ export function DiscordPanel() {
             onClick={() => setActiveId(id)}
             aria-pressed={id === activeId}
             className={`inline-flex min-h-6 shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] leading-[1.35] transition ${
-              id === activeId
-                ? 'bg-dc-raise text-dc-text'
-                : 'text-dc-muted'
+              id === activeId ? 'bg-dc-raise text-dc-text' : 'text-dc-muted'
             }`}
           >
             <span aria-hidden="true">{channelEmoji(id)}</span>
@@ -729,21 +770,35 @@ export function DiscordPanel() {
       {/* 772px is the shortest panel that shows the whole channel list at lg:
           the list needs 651px and its chrome takes 121px. At 660px the list
           stopped at 539px, so its last rows sat below the fold. */}
-      <div className="grid md:grid-cols-[240px_1fr] lg:h-[772px] lg:grid-cols-[56px_240px_1fr_240px]">
-        {/* Server rail */}
-        <div className="hidden min-h-0 flex-col items-center gap-2 bg-dc-rail py-3 lg:flex">
-          <span className="relative flex size-10 items-center justify-center rounded-2xl bg-moss font-serif text-[16px] text-cream">
+      <div className="grid md:grid-cols-[216px_1fr] lg:h-[772px] lg:grid-cols-[48px_216px_1fr_216px]">
+        {/* Server rail — home, the Coeso server, then the neighbours. */}
+        <div className="hidden min-h-0 flex-col items-center gap-1.5 bg-dc-rail py-2 lg:flex">
+          <span
+            aria-hidden="true"
+            className="flex size-8 items-center justify-center rounded-xl bg-dc-side text-dc-muted"
+          >
+            <PanelIcon name="home" className="size-4" />
+          </span>
+          <span aria-hidden="true" className="my-0.5 h-px w-6 bg-dc-line" />
+          <span className="relative">
             <span
               aria-hidden="true"
-              className="absolute -left-3 h-5 w-1 rounded-full bg-cream"
+              className="absolute top-1/2 -left-2 h-6 w-1 -translate-y-1/2 rounded-full bg-cream"
             />
-            C
+            <span className="flex size-9 items-center justify-center rounded-full bg-dc-green font-serif text-[17px] text-white ring-2 ring-cream/90">
+              C
+            </span>
           </span>
-          <span aria-hidden="true" className="h-px w-6 bg-dc-line" />
+          <span
+            aria-hidden="true"
+            className="flex size-9 items-center justify-center rounded-full bg-dc-side text-[18px] leading-none text-dc-green"
+          >
+            +
+          </span>
           {SERVERS.map((server) => (
             <span key={server.initial} className="relative">
               <span
-                className={`flex size-10 items-center justify-center rounded-full text-[12px] font-semibold text-white ${server.color}`}
+                className={`flex size-9 items-center justify-center rounded-full text-[12px] font-semibold text-white ${server.color}`}
               >
                 {server.initial}
               </span>
@@ -757,48 +812,91 @@ export function DiscordPanel() {
           ))}
           <span
             aria-hidden="true"
-            className="mt-auto flex size-10 items-center justify-center rounded-full bg-dc-side text-[18px] leading-none text-dc-green"
-          >
-            +
-          </span>
-          <span
-            aria-hidden="true"
-            className="flex size-10 items-center justify-center rounded-full bg-dc-side text-dc-muted"
+            className="mt-auto flex size-9 items-center justify-center rounded-full bg-dc-side text-dc-green"
           >
             <PanelIcon name="compass" className="size-[18px]" />
           </span>
         </div>
 
-        {/* Channel sidebar: server card, channel groups, current user */}
+        {/* Channel sidebar: banner, boost goal, server rows, channel groups,
+            current user. */}
         <div className="hidden min-h-0 flex-col bg-dc-side md:flex">
-          <div className="relative h-11 shrink-0 overflow-hidden bg-gradient-to-r from-moss via-moss to-deep">
+          <div className="relative h-[76px] shrink-0 overflow-hidden bg-gradient-to-br from-moss via-deep to-forest">
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-gold to-teal"
-            />
-            <span className="absolute inset-x-2.5 bottom-1.5 flex items-center justify-between">
-              <span className="text-[13px] font-semibold text-cream">Coeso</span>
-              <span aria-hidden="true" className="text-[11px] text-cream/70">
-                ⌄
-              </span>
+              className="absolute inset-0 flex items-center justify-center pt-3 font-serif text-[34px] leading-none text-cream/80"
+            >
+              C
             </span>
-          </div>
-          <div className="flex items-center gap-1.5 border-b border-dc-line px-3 py-1.5 text-[11px] text-dc-muted">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-dc-green" />
-            3,000+ members
+            <div className="absolute inset-x-2.5 top-2 flex items-center justify-between">
+              <span className="flex items-center gap-1 text-[14px] font-semibold text-cream">
+                Coeso
+                <span aria-hidden="true" className="text-[9px] opacity-70">
+                  ▾
+                </span>
+              </span>
+              <PanelIcon name="invite" className="size-3.5 text-cream/70" />
+            </div>
           </div>
 
-          <div ref={channelList} className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-1">
+          <div className="mx-3 mt-2 flex h-[22px] overflow-hidden rounded">
+            <span className="flex w-1/2 items-center bg-gradient-to-r from-dc-boost to-dc-boost/85 px-1.5 text-[10px] font-bold whitespace-nowrap text-white">
+              Community Goal
+            </span>
+            <span className="flex min-w-0 flex-1 items-center justify-between gap-0.5 bg-dc-boost-deep px-1.5 text-[9px] font-semibold whitespace-nowrap text-white">
+              <span className="truncate">3,000+ members</span>
+              <span aria-hidden="true">›</span>
+            </span>
+          </div>
+
+          <div className="mt-2.5 space-y-0.5 px-2">
+            <span className="flex items-center gap-2 rounded px-1.5 py-1 text-[13px] text-dc-body">
+              <PanelIcon name="calendar" className="size-[15px]" />
+              Events
+            </span>
+            <span className="flex items-center gap-2 rounded px-1.5 py-1 text-[13px] text-dc-body">
+              <PanelIcon name="users" className="size-[15px]" />
+              Members
+            </span>
+          </div>
+
+          <div className="mt-2.5 px-2">
+            <div className="flex items-center justify-between px-1 pb-0.5 text-[10px] font-bold tracking-wide text-dc-faint uppercase">
+              <span className="flex items-center gap-0.5">
+                Server stats
+                <span aria-hidden="true" className="text-[8px]">
+                  ▾
+                </span>
+              </span>
+              <span aria-hidden="true" className="text-[13px] font-normal">
+                +
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 px-1 text-[13px] text-dc-body">
+              <PanelIcon name="stage" className="size-4" />
+              Members: 3,000+
+            </div>
+          </div>
+
+          <div
+            ref={channelList}
+            className="dc-scroll mt-2 min-h-0 flex-1 overflow-y-auto px-2 pb-1"
+          >
             {GROUPS.map((group) => (
-              <div key={group.group} data-group className="mb-1.5">
+              <div key={group.group} data-group className="mb-0.5">
                 <div
                   data-group-head
-                  className="flex items-center gap-1 px-1 pt-1.5 pb-0.5 text-[10px] font-semibold text-dc-faint uppercase"
+                  className="flex items-center justify-between px-1 pt-2 pb-0.5 text-[10px] font-bold tracking-wide text-dc-faint uppercase"
                 >
-                  <span aria-hidden="true" className="text-[9px]">
-                    ⌄
+                  <span className="flex items-center gap-0.5">
+                    {group.group}
+                    <span aria-hidden="true" className="text-[8px]">
+                      ▾
+                    </span>
                   </span>
-                  {group.group}
+                  <span aria-hidden="true" className="text-[13px] font-normal">
+                    +
+                  </span>
                 </div>
                 <ul>
                   {group.ids.map((id) => {
@@ -813,11 +911,29 @@ export function DiscordPanel() {
                         >
                           <span
                             aria-hidden="true"
-                            className="w-4 shrink-0 text-center text-[15px] leading-none"
+                            className="w-3 shrink-0 text-center text-[13px] text-dc-faint"
+                          >
+                            #
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="shrink-0 text-[13px] leading-none"
                           >
                             {channelEmoji(id)}
                           </span>
+                          <span
+                            aria-hidden="true"
+                            className="shrink-0 text-[10px] text-dc-faint/70"
+                          >
+                            ·
+                          </span>
                           <span className="truncate">{channel.name}</span>
+                          {id === 'ticket' && (
+                            <PanelIcon
+                              name="gear"
+                              className="ml-auto size-3 shrink-0 text-dc-faint"
+                            />
+                          )}
                         </button>
                       </li>
                     )
@@ -827,32 +943,31 @@ export function DiscordPanel() {
             ))}
           </div>
 
-          <div className="mt-2 flex items-center gap-2 bg-dc-rail/60 px-2 py-1.5">
-            <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-moss text-[10px] font-semibold text-cream">
+          <div className="m-2 mt-0 flex items-center gap-2 rounded bg-dc-rail px-2 py-1.5">
+            <span className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-dc-tag-green text-[10px] font-semibold text-white">
               AR
               <span
                 aria-hidden="true"
-                className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-dc-green ring-2 ring-dc-side"
-              />
+                className="absolute -right-0.5 -bottom-0.5 flex size-3 items-center justify-center rounded-full bg-dc-rail text-[7px] text-dc-role-purple ring-2 ring-dc-rail"
+              >
+                ♛
+              </span>
             </span>
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="flex min-w-0 items-center gap-1">
-                <span className="truncate text-[12px] font-semibold text-dc-text">
-                  Aaryaman
-                </span>
-                <span className="shrink-0 rounded bg-gold px-1 py-px text-[8px] font-bold tracking-wide text-forest uppercase">
-                  Owner
-                </span>
+              <span className="block truncate text-[12px] font-semibold text-dc-text">
+                Aaryaman
               </span>
-              <span className="block text-[10px] text-dc-muted">Online</span>
+              <span className="block truncate text-[9.5px] text-dc-muted">
+                OWNER · Coeso
+              </span>
             </span>
             <span
               aria-hidden="true"
-              className="flex shrink-0 gap-1 text-[11px] text-dc-faint"
+              className="flex shrink-0 items-center gap-1.5 text-dc-faint"
             >
-              <PanelIcon name="mic" className="size-[13px]" />
-              <PanelIcon name="headphones" className="size-[13px]" />
-              <PanelIcon name="sliders" className="size-[13px]" />
+              <PanelIcon name="micOff" className="size-[14px] text-dc-danger" />
+              <PanelIcon name="headphones" className="size-[14px]" />
+              <PanelIcon name="gear" className="size-[14px]" />
             </span>
           </div>
         </div>
@@ -861,23 +976,24 @@ export function DiscordPanel() {
         {/* One chat height at every size: arrivals and the typing row live
             inside it, so the card never changes height while the feed runs. */}
         <div className="flex h-[300px] min-h-0 min-w-0 flex-col bg-dc-chat sm:h-[360px] lg:h-auto">
-          <div className="flex items-center gap-3 border-b border-dc-line px-3 py-2 sm:px-4">
-            <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[15px] font-semibold text-dc-text">
-              <span aria-hidden="true" className="text-[18px] leading-none">
-                {channelEmoji(active.id)}
-              </span>
-              <span className="truncate">{active.name}</span>
+          <div className="flex h-12 shrink-0 items-center gap-1.5 border-b border-dc-line/70 px-4">
+            <span
+              aria-hidden="true"
+              className="text-[20px] leading-none font-medium text-dc-faint"
+            >
+              #
+            </span>
+            <span className="truncate text-[15.5px] font-semibold text-dc-text">
+              {active.name}
             </span>
             <span
               aria-hidden="true"
-              className="hidden shrink-0 items-center gap-3 text-[13px] text-dc-faint sm:flex"
+              className="ml-auto hidden shrink-0 items-center gap-3 text-[15px] text-dc-faint sm:flex"
             >
-              <span className="flex items-center gap-3">
-                <PanelIcon name="thread" className="size-[15px]" />
-                <PanelIcon name="bell" className="size-[15px]" />
-                <PanelIcon name="pin" className="size-[15px]" />
-                <PanelIcon name="users" className="size-[15px]" />
-              </span>
+              <PanelIcon name="thread" className="size-[16px]" />
+              <PanelIcon name="pin" className="size-[16px]" />
+              <PanelIcon name="bell" className="size-[16px]" />
+              <PanelIcon name="users" className="size-[16px]" />
               <span className="flex items-center gap-1.5 rounded bg-dc-rail px-2 py-1 text-[11px] text-dc-muted">
                 Search Coeso
                 <PanelIcon name="search" className="size-[13px]" />
@@ -885,14 +1001,10 @@ export function DiscordPanel() {
             </span>
           </div>
 
-          <p className="border-b border-dc-line px-3 py-1.5 text-[11px] leading-snug text-dc-muted sm:px-4">
-            {active.topic}
-          </p>
-
           <div
             key={activeId}
             ref={scroller}
-            className="flex flex-1 flex-col gap-2 overflow-y-auto px-3 py-3 sm:px-4"
+            className="dc-scroll flex flex-1 flex-col gap-1.5 overflow-y-auto px-4 py-3"
           >
             {/* Short channels open on Discord's own channel-start card, the
                 way a real channel does, instead of a blank column. */}
@@ -909,21 +1021,7 @@ export function DiscordPanel() {
                     {active.name}
                   </div>
                   <p className="text-[12px] leading-relaxed text-dc-muted">
-                    {messages.length === 0 ? (
-                      <>
-                        Nothing posted here yet — the conversation is in{' '}
-                        <button
-                          type="button"
-                          onClick={() => setActiveId('general')}
-                          className="font-medium text-dc-link underline underline-offset-2"
-                        >
-                          #general
-                        </button>
-                        .
-                      </>
-                    ) : (
-                      <>This is the start of the #{active.name} channel.</>
-                    )}
+                    {active.topic}
                   </p>
                   <a
                     href={DISCORD}
@@ -951,26 +1049,30 @@ export function DiscordPanel() {
                      under a screen tall above the fold. The first message takes
                      the column's slack, so a conversation that ends above the
                      composer sits on it instead of leaving a gap under the end. */
-                  className={`msg -mx-1.5 flex gap-2.5 rounded px-1.5 py-0.5 hover:bg-dc-hover/40 ${
+                  className={`msg -mx-2 flex gap-2.5 rounded px-2 py-0.5 hover:bg-dc-hover/40 ${
                     index === 0 ? 'mt-auto' : ''
                   } ${index < messages.length - 2 ? 'hidden sm:flex' : ''}`}
                   style={{ animationDelay: `${index * 90}ms` }}
                 >
                   <span
-                    className={`relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
-                      role ? `text-white ${role.color}` : 'bg-dc-side text-dc-muted'
+                    className={`relative mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white ${
+                      role ? role.color : 'bg-dc-side'
                     }`}
                   >
                     {message.initials}
                     <span
                       aria-hidden="true"
-                      className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-dc-green ring-2 ring-dc-chat"
-                    />
+                      className={`absolute -right-0.5 -bottom-0.5 flex size-[15px] items-center justify-center rounded-full text-[8px] leading-none ring-[3px] ring-dc-chat ${
+                        role ? role.tagClass : 'bg-dc-muted'
+                      }`}
+                    >
+                      {role ? role.icon : ''}
+                    </span>
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`text-[14px] font-semibold ${
+                        className={`text-[15px] font-semibold ${
                           role ? role.nameClass : 'text-dc-text'
                         }`}
                       >
@@ -978,8 +1080,9 @@ export function DiscordPanel() {
                       </span>
                       {role && (
                         <span
-                          className={`shrink-0 rounded px-1 py-px text-[8px] font-bold tracking-wide uppercase ${role.tagClass}`}
+                          className={`inline-flex shrink-0 items-center gap-0.5 rounded-[3px] px-1 py-px text-[8px] font-bold tracking-wide uppercase ${role.tagClass}`}
                         >
+                          <span aria-hidden="true">{role.icon}</span>
                           {role.tag}
                         </span>
                       )}
@@ -987,7 +1090,16 @@ export function DiscordPanel() {
                         {message.time}
                       </span>
                     </div>
-                    <p className="text-[13.5px] leading-[1.375] text-dc-body">
+                    {message.reply && (
+                      <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[11.5px] leading-none text-dc-faint">
+                        <span aria-hidden="true">↪</span>
+                        <span className="shrink-0 font-medium text-dc-muted">
+                          @{message.reply.name}
+                        </span>
+                        <span className="truncate">{message.reply.body}</span>
+                      </div>
+                    )}
+                    <p className="text-[14px] leading-[1.4] text-dc-body">
                       {message.body}
                     </p>
                   </div>
@@ -1009,15 +1121,14 @@ export function DiscordPanel() {
                 </button>
               </div>
             )}
-
           </div>
 
           {/* The typing row gets its own fixed slot instead of sitting in the
               message flow: it clears and reappears every few seconds, and an
               in-flow row grew the panel ~28px each cycle. */}
-          <div className="flex h-[22px] shrink-0 items-center px-3 text-[12px] text-dc-muted sm:px-4">
+          <div className="flex h-[20px] shrink-0 items-center px-4 text-[12px] text-dc-muted">
             {typing && (
-              <div className="flex items-center gap-1.5 pl-11">
+              <div className="flex items-center gap-1.5 pl-12">
                 {typing.name.split(' ')[0]} is typing
                 <span aria-hidden="true" className="flex items-center gap-0.5">
                   {[0, 1, 2].map((dot) => (
@@ -1032,8 +1143,8 @@ export function DiscordPanel() {
             )}
           </div>
 
-          <div className="border-t border-dc-line px-3 py-2.5 sm:px-4">
-            <div className="flex items-center gap-2 rounded-lg bg-dc-hover px-3 py-2 text-[13px] text-dc-faint">
+          <div className="px-4 pb-3">
+            <div className="flex items-center gap-2 rounded-lg bg-dc-hover px-3 py-2.5 text-[13px] text-dc-faint">
               <span
                 aria-hidden="true"
                 className="flex size-5 items-center justify-center rounded-full bg-dc-faint/25 leading-none text-dc-muted"
@@ -1043,60 +1154,71 @@ export function DiscordPanel() {
               <span className="flex-1 truncate">Message # {active.name}</span>
               <span
                 aria-hidden="true"
-                className="hidden shrink-0 gap-2 text-[13px] sm:flex"
+                className="hidden shrink-0 gap-2.5 text-[14px] sm:flex"
               >
-                <PanelIcon name="gift" className="size-[15px]" />
-                <PanelIcon name="smile" className="size-[15px]" />
+                <PanelIcon name="gift" className="size-[16px]" />
+                <PanelIcon name="image" className="size-[16px]" />
+                <PanelIcon name="smile" className="size-[16px]" />
               </span>
             </div>
           </div>
         </div>
 
-        {/* Members, grouped the way the real member list groups them */}
-        <aside className="hidden min-h-0 overflow-y-auto border-l border-dc-line bg-dc-side p-2 lg:block">
+        {/* Members, grouped the way the real member list groups them. */}
+        <aside className="dc-scroll hidden min-h-0 overflow-y-auto border-l border-dc-line bg-dc-side px-2 py-2 lg:block">
           <div className="px-1 pb-1 text-[10px] font-semibold text-dc-faint uppercase">
-            Activity — 10
+            Activity · 10
           </div>
           {MEMBER_GROUPS.map((group) => (
-            <div key={group.label} className="mb-3 last:mb-0">
-              <div className="flex items-center gap-1.5 px-1 pb-1 text-[10px] font-semibold text-dc-faint uppercase">
-                <span
-                  aria-hidden="true"
-                  className={`size-1.5 rounded-full ${group.color}`}
-                />
-                {group.label} — {group.count}
+            <div key={group.label} className="mt-3 first:mt-1">
+              <div className="px-1 pb-1 text-[10px] font-semibold text-dc-faint uppercase">
+                {group.label} · {group.count}
               </div>
               <ul className="space-y-px">
                 {group.members.map((member) => (
                   <li
                     key={member.name}
-                    className="flex items-start gap-2 rounded px-1 py-1 transition hover:bg-dc-hover/60"
+                    className={`flex items-start gap-2 rounded px-1 py-1 transition ${
+                      member.highlight
+                        ? 'bg-dc-highlight'
+                        : 'hover:bg-dc-hover/60'
+                    }`}
                   >
                     <span
-                      className={`relative mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white ${group.color}`}
+                      className={`relative mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white ${group.color}`}
                     >
                       {member.initials}
                       <span
                         aria-hidden="true"
-                        className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-dc-green ring-2 ring-dc-side"
+                        className={`absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2 ${
+                          member.highlight
+                            ? 'bg-dc-green ring-dc-highlight'
+                            : 'bg-dc-green ring-dc-side'
+                        }`}
                       />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 items-center gap-1">
                         <span
-                          className={`truncate text-[13px] font-semibold ${group.nameClass}`}
+                          className={`truncate text-[13.5px] font-semibold ${
+                            member.highlight ? 'text-white' : group.nameClass
+                          }`}
                         >
                           {member.name}
                         </span>
                         <span
-                          className={`shrink-0 rounded px-1 py-px text-[8px] font-bold tracking-wide uppercase ${group.tagClass}`}
+                          className={`inline-flex shrink-0 items-center gap-0.5 rounded-[3px] px-1 py-px text-[8px] font-bold tracking-wide uppercase ${group.tagClass}`}
                         >
+                          <span aria-hidden="true">{group.icon}</span>
                           {group.tag}
                         </span>
                       </div>
                       {member.note && (
-                        <div className="truncate text-[10px] leading-tight text-dc-muted">
-                          {member.note}
+                        <div className="flex min-w-0 gap-1 text-[10.5px] leading-tight text-dc-muted">
+                          <span aria-hidden="true" className="shrink-0">
+                            ↳
+                          </span>
+                          <span className="truncate">{member.note}</span>
                         </div>
                       )}
                     </div>
@@ -1115,4 +1237,3 @@ export function DiscordPanel() {
     </figure>
   )
 }
-
