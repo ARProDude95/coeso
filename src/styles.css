@@ -121,6 +121,8 @@
   --color-muted: #a4b0ae;
   --color-faint: #93a1a3;
   --color-gold: #e8b45a;
+  --color-gold-soft: #f3d59a; /* light gold for gradient accents */
+  --color-teal: #6fb3a8; /* supporting cool accent */
 
   /* Discord preview: the panel reproduces the real client, so it carries
      Discord's own dark greys and blurple rather than the page palette.
@@ -392,6 +394,38 @@
     display: inline-flex;
     align-items: center;
     min-height: 24px;
+  }
+
+  /* Colour accent: a thin gradient rule along a card's top edge, tinted by
+     --accent set from the .accent-* class. Sits inside .card-sheen, which is
+     already positioned and clips the rounded corners. */
+  .card-accent::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--accent),
+      color-mix(in oklab, var(--accent) 0%, transparent)
+    );
+    pointer-events: none;
+  }
+
+  .accent-gold {
+    --accent: var(--color-gold);
+  }
+
+  .accent-teal {
+    --accent: var(--color-teal);
+  }
+
+  .accent-moss {
+    --accent: var(--color-gold-soft);
+  }
+
+  .card-accent:hover {
+    border-color: color-mix(in oklab, var(--accent) 55%, transparent);
   }
 }
 

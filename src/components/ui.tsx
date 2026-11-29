@@ -69,6 +69,13 @@ export function Button({
 /* Labels are the mid tier, not body copy: muted clears AA on the page ground
    (6.02) and inside deep cards (5.07), but not on moss (3.68) — so moss cards
    opt up to cream (6.96). */
+const EYEBROW_TONES = {
+  muted: 'text-muted',
+  cream: 'text-cream',
+  gold: 'text-gold',
+  teal: 'text-teal',
+} as const
+
 export function Eyebrow({
   children,
   dot = false,
@@ -76,13 +83,11 @@ export function Eyebrow({
 }: {
   children: ReactNode
   dot?: boolean
-  tone?: 'muted' | 'cream'
+  tone?: keyof typeof EYEBROW_TONES
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase ${
-        tone === 'cream' ? 'text-cream' : 'text-muted'
-      }`}
+      className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.12em] uppercase ${EYEBROW_TONES[tone]}`}
     >
       {dot && <span className="size-1.5 rounded-full bg-gold" />}
       {children}
@@ -93,6 +98,7 @@ export function Eyebrow({
 const BADGE_TONES = {
   gold: 'border-cream/24 text-gold',
   muted: 'border-cream/24 text-muted',
+  teal: 'border-cream/24 text-teal',
   // For badges sitting on moss, where muted does not clear AA.
   cream: 'border-cream/24 text-cream',
 } as const
@@ -157,10 +163,13 @@ const CARD_TONES = {
 export function Card({
   children,
   tone = 'deep',
+  accent,
   className = '',
 }: {
   children: ReactNode
   tone?: keyof typeof CARD_TONES
+  /** Coloured rule along the top edge, for a little colour on flat cards. */
+  accent?: 'gold' | 'teal' | 'moss'
   className?: string
 }) {
   /* The hover wash follows the pointer instead of sitting in one corner. */
@@ -174,7 +183,9 @@ export function Card({
   return (
     <div
       onPointerMove={trackSheen}
-      className={`card-sheen rounded-card border transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover motion-reduce:hover:translate-y-0 ${CARD_TONES[tone]} ${className}`}
+      className={`card-sheen rounded-card border transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover motion-reduce:hover:translate-y-0 ${
+        accent ? `card-accent accent-${accent}` : ''
+      } ${CARD_TONES[tone]} ${className}`}
     >
       {children}
     </div>
@@ -194,10 +205,14 @@ export function SectionHead({
 }) {
   return (
     <div className={className}>
-      <Eyebrow>{eyebrow}</Eyebrow>
+      <Eyebrow tone="gold">{eyebrow}</Eyebrow>
       <h2 className="mt-3 max-w-2xl font-serif text-3xl font-semibold text-balance sm:text-[2.8rem] sm:leading-[1.1]">
         {title}
       </h2>
+      <span
+        aria-hidden="true"
+        className="mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-gold to-teal"
+      />
       {lede && (
         <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-cream/90">
           {lede}

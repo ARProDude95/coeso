@@ -243,7 +243,7 @@ function Hero() {
               <dl className="mt-3.5 space-y-3">
                 {SNAPSHOT.map(([value, label]) => (
                   <div key={label}>
-                    <dt className="font-serif text-xl leading-none font-semibold text-cream">
+                    <dt className="font-serif text-xl leading-none font-semibold text-gold">
                       {value}
                     </dt>
                     <dd className="mt-1 text-[11px] leading-snug text-muted">
@@ -342,8 +342,12 @@ function About() {
       />
 
       <div className="mt-12 grid gap-5 md:grid-cols-3">
-        {ENGINES.map((engine) => (
-          <Card key={engine.title} className="p-7">
+        {ENGINES.map((engine, index) => (
+          <Card
+            key={engine.title}
+            accent={index === 1 ? 'teal' : 'gold'}
+            className="p-7"
+          >
             <h3 className="font-serif text-xl font-semibold">{engine.title}</h3>
             <p className="mt-3 text-[15px] leading-relaxed text-cream/90">
               {engine.body}
@@ -372,7 +376,10 @@ function About() {
 
 function Moves() {
   return (
-    <section id="moves" className="border-y border-cream/14 bg-deep">
+    <section
+      id="moves"
+      className="border-y border-cream/14 bg-gradient-to-b from-moss/25 to-deep"
+    >
       <div className="mx-auto max-w-site px-6 py-20">
         <SectionHead
           eyebrow="How it works"
@@ -383,7 +390,7 @@ function Moves() {
           {MOVES.map(([title, body], index) => (
             <li key={title}>
               <Card className="h-full p-7">
-                <span className="flex size-9 items-center justify-center rounded-full border border-cream/24 font-serif text-sm font-semibold text-gold">
+                <span className="flex size-9 items-center justify-center rounded-full border border-gold/40 bg-gold/10 font-serif text-sm font-semibold text-gold">
                   {index + 1}
                 </span>
                 <h3 className="mt-4 font-serif text-xl font-semibold">{title}</h3>
@@ -409,7 +416,7 @@ function Products() {
       />
 
       <div className="mt-12 grid gap-5 md:grid-cols-3">
-        <Card className="flex flex-col p-7">
+        <Card accent="gold" className="flex flex-col p-7">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-gold">01</span>
             <Badge size="sm" dot>
@@ -438,7 +445,7 @@ function Products() {
           </a>
         </Card>
 
-        <Card className="flex flex-col p-7">
+        <Card accent="teal" className="flex flex-col p-7">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-gold">02</span>
             <Badge size="sm" dot>
@@ -466,7 +473,7 @@ function Products() {
           </Link>
         </Card>
 
-        <Card className="flex flex-col p-7">
+        <Card accent="moss" className="flex flex-col p-7">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-gold">03</span>
             <Badge tone="muted" size="sm">
@@ -492,7 +499,10 @@ function Products() {
 function Stage() {
   const passed = eventHasPassed()
   return (
-    <section id="stage" className="border-y border-cream/14 bg-deep">
+    <section
+      id="stage"
+      className="border-y border-cream/14 bg-gradient-to-b from-moss/25 to-deep"
+    >
       <div className="mx-auto grid max-w-site gap-14 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
           <SectionHead
@@ -524,7 +534,7 @@ function Stage() {
           </p>
         </div>
 
-        <Card tone="moss" className="p-8">
+        <Card tone="moss" accent="gold" className="p-8">
           <Eyebrow dot tone="cream">
             Flagship · Paid
           </Eyebrow>
@@ -600,7 +610,7 @@ function Founder() {
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[260px_1fr]">
         <Card className="p-7 text-center">
-          <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-forest font-serif text-2xl font-semibold">
+          <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-gradient-to-br from-moss to-deep font-serif text-2xl font-semibold text-cream ring-2 ring-gold/40">
             AR
           </div>
           <h3 className="mt-4 font-serif text-lg font-semibold">AR (a1rymn)</h3>
@@ -625,9 +635,15 @@ function Founder() {
   )
 }
 
-function QuoteCard({ item }: { item: Quote }) {
+function QuoteCard({
+  item,
+  accent,
+}: {
+  item: Quote
+  accent?: 'gold' | 'teal'
+}) {
   return (
-    <Card className="flex flex-col p-7">
+    <Card accent={accent} className="flex flex-col p-7">
       <div aria-hidden="true" className="font-serif text-4xl leading-none text-gold">
         &ldquo;
       </div>
@@ -664,8 +680,12 @@ function Proof() {
       </div>
 
       <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {QUOTES.map((item) => (
-          <QuoteCard key={item.quote} item={item} />
+        {QUOTES.map((item, index) => (
+          <QuoteCard
+            key={item.quote}
+            item={item}
+            accent={index % 2 ? 'teal' : 'gold'}
+          />
         ))}
       </div>
     </Section>
@@ -686,7 +706,7 @@ function Faq() {
           <details
             key={item.q}
             open={index === 0}
-            className="group rounded-card border border-cream/14 bg-deep px-6 py-5 open:bg-moss"
+            className="group rounded-card border border-cream/14 bg-deep px-6 py-5 open:border-gold/40 open:bg-moss"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-lg font-semibold">
               {item.q}

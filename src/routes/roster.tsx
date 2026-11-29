@@ -282,7 +282,10 @@ function Roster() {
           <ShotFigure shot={HERO_SHOT} priority />
         </div>
 
-        <section id="tour" className="border-y border-cream/14 bg-deep">
+        <section
+          id="tour"
+          className="border-y border-cream/14 bg-gradient-to-b from-moss/25 to-deep"
+        >
           <div className="mx-auto max-w-site px-6 py-20">
             <SectionHead
               eyebrow="A tour of the workspace"
@@ -297,7 +300,7 @@ function Roster() {
           </div>
         </section>
 
-        <section className="border-y border-cream/14 bg-deep">
+        <section className="border-y border-cream/14 bg-gradient-to-b from-moss/25 to-deep">
           <div className="mx-auto max-w-site px-6 py-20">
             <SectionHead
               eyebrow="Also in the workspace"
@@ -305,8 +308,12 @@ function Roster() {
               lede="Reporting on a rep's month, paying them out, and keeping a community's members moving — inside the same install."
             />
             <div className="mt-12 grid gap-5 md:grid-cols-3">
-              {WORKSPACE.map((item) => (
-                <Card key={item.title} className="flex flex-col p-7">
+              {WORKSPACE.map((item, index) => (
+                <Card
+                  key={item.title}
+                  accent={(['gold', 'teal', 'moss'] as const)[index % 3]}
+                  className="flex flex-col p-7"
+                >
                   <span className="font-serif text-sm font-semibold text-gold">
                     {item.step}
                   </span>
@@ -323,7 +330,7 @@ function Roster() {
         </section>
 
         <Section className="py-20">
-          <div className="rounded-card border border-cream/14 bg-deep p-8 sm:p-10">
+          <div className="rounded-card border border-cream/14 border-l-2 border-l-gold/50 bg-deep p-8 sm:p-10">
             <h2 className="font-serif text-2xl font-semibold">
               Built to be sold to other communities.
             </h2>

@@ -307,35 +307,59 @@ const TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 })
 
-const MEMBER_GROUPS = [
+/* The member list mirrors the real client: a role-coloured name, a small role
+   pill beside it, and an optional one-line note under it — not a plain grey
+   name. */
+type Member = { initials: string; name: string; note?: string }
+type MemberGroup = {
+  label: string
+  count: number
+  color: string
+  nameClass: string
+  tag: string
+  tagClass: string
+  members: Member[]
+  more?: number
+}
+
+const MEMBER_GROUPS: MemberGroup[] = [
   {
     label: 'Owner',
     count: 1,
     color: 'bg-gold',
-    members: [{ initials: 'AR', name: 'Aaryaman' }],
+    nameClass: 'text-gold',
+    tag: 'OWNER',
+    tagClass: 'bg-gold text-forest',
+    members: [{ initials: 'AR', name: 'Aaryaman', note: 'Founder · Coeso' }],
   },
   {
     label: 'Partner',
     count: 7,
     color: 'bg-dc-blurple',
+    nameClass: 'text-dc-blurple',
+    tag: 'PARTNER',
+    tagClass: 'bg-dc-blurple text-white',
     members: [
-      { initials: 'IL', name: '.ilya' },
-      { initials: 'L', name: 'Luke' },
+      { initials: 'IL', name: '.ilya', note: 'Home services offers' },
+      { initials: 'L', name: 'Luke', note: 'Cold email closers' },
       { initials: 'N', name: 'NatanDavinci' },
       { initials: 'W', name: 'WaryJustice' },
       { initials: 'MK', name: 'Moe_K' },
       { initials: 'D', name: 'Dario' },
-      { initials: 'PS', name: 'Priya.S' },
+      { initials: 'PS', name: 'Priya.S', note: 'Launch week' },
     ],
   },
   {
     label: 'Elite',
     count: 5,
     color: 'bg-dc-link',
+    nameClass: 'text-dc-link',
+    tag: 'ELITE',
+    tagClass: 'bg-dc-link text-forest',
     members: [
-      { initials: 'CV', name: 'Cyrus Vakil' },
+      { initials: 'CV', name: 'Cyrus Vakil', note: 'Closers on call' },
       { initials: 'J', name: 'Jason' },
-      { initials: 'K', name: 'Kian' },
+      { initials: 'K', name: 'Kian', note: 'Booked two calls' },
       { initials: 'T', name: 'Tobi' },
       { initials: 'E', name: 'Elena' },
     ],
@@ -344,16 +368,46 @@ const MEMBER_GROUPS = [
     label: 'Sales (HTS)',
     count: 203,
     color: 'bg-dc-green',
+    nameClass: 'text-dc-green',
+    tag: 'SALES',
+    tagClass: 'bg-dc-green text-white',
     members: [
       { initials: 'SC', name: 'SupplierChen' },
       { initials: 'SM', name: 'Shadow Mind' },
-      { initials: 'A', name: 'Adam' },
+      { initials: 'A', name: 'Adam', note: 'HVAC · hiring' },
       { initials: 'RV', name: 'Ravi.Views' },
-      { initials: 'MB', name: 'MarcusB' },
+      { initials: 'MB', name: 'MarcusB', note: 'Intros on request' },
     ],
     more: 198,
   },
 ]
+
+/* Authors in the chat are members of the group they sit in, so a message can
+   borrow the same name colour and role pill as the member list. */
+type RoleTag = {
+  tag: string
+  tagClass: string
+  nameClass: string
+  color: string
+}
+
+const ROLE_BY_NAME: Record<string, RoleTag> = Object.fromEntries(
+  MEMBER_GROUPS.flatMap((group) =>
+    group.members.map((member) => [
+      member.name,
+      {
+        tag: group.tag,
+        tagClass: group.tagClass,
+        nameClass: group.nameClass,
+        color: group.color,
+      },
+    ]),
+  ),
+)
+
+function roleTag(name: string) {
+  return ROLE_BY_NAME[name]
+}
 
 function byId(id: string) {
   return CHANNELS.find((channel) => channel.id === id) ?? CHANNELS[0]
@@ -426,6 +480,10 @@ const PANEL_ICONS: Record<string, string[]> = {
     'M17 21h1a3 3 0 0 0 3-3v-1h-4z',
   ],
   sliders: ['M4 21v-6M4 11V3M12 21v-9M12 8V3M20 21v-4M20 13V3', 'M2 15h4M10 8h4M18 17h4'],
+  compass: [
+    'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z',
+    'M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1z',
+  ],
 }
 
 function PanelIcon({
@@ -703,11 +761,21 @@ export function DiscordPanel() {
           >
             +
           </span>
+          <span
+            aria-hidden="true"
+            className="flex size-10 items-center justify-center rounded-full bg-dc-side text-dc-muted"
+          >
+            <PanelIcon name="compass" className="size-[18px]" />
+          </span>
         </div>
 
         {/* Channel sidebar: server card, channel groups, current user */}
         <div className="hidden min-h-0 flex-col bg-dc-side md:flex">
-          <div className="relative h-11 shrink-0 bg-gradient-to-r from-moss to-deep">
+          <div className="relative h-11 shrink-0 overflow-hidden bg-gradient-to-r from-moss via-moss to-deep">
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-gold to-teal"
+            />
             <span className="absolute inset-x-2.5 bottom-1.5 flex items-center justify-between">
               <span className="text-[13px] font-semibold text-cream">Coeso</span>
               <span aria-hidden="true" className="text-[11px] text-cream/70">
@@ -768,8 +836,13 @@ export function DiscordPanel() {
               />
             </span>
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-[12px] font-semibold text-dc-text">
-                Aaryaman
+              <span className="flex min-w-0 items-center gap-1">
+                <span className="truncate text-[12px] font-semibold text-dc-text">
+                  Aaryaman
+                </span>
+                <span className="shrink-0 rounded bg-gold px-1 py-px text-[8px] font-bold tracking-wide text-forest uppercase">
+                  Owner
+                </span>
               </span>
               <span className="block text-[10px] text-dc-muted">Online</span>
             </span>
@@ -806,7 +879,7 @@ export function DiscordPanel() {
                 <PanelIcon name="users" className="size-[15px]" />
               </span>
               <span className="flex items-center gap-1.5 rounded bg-dc-rail px-2 py-1 text-[11px] text-dc-muted">
-                Search
+                Search Coeso
                 <PanelIcon name="search" className="size-[13px]" />
               </span>
             </span>
@@ -869,36 +942,58 @@ export function DiscordPanel() {
               </div>
             )}
 
-            {messages.map((message, index) => (
-              <div
-                key={`${message.name}-${message.time}-${index}`}
-                /* Phones show the last two messages, so the panel stays well
-                   under a screen tall above the fold. The first message takes
-                   the column's slack, so a conversation that ends above the
-                   composer sits on it instead of leaving a gap under the end. */
-                className={`msg flex gap-2.5 ${
-                  index === 0 ? 'mt-auto' : ''
-                } ${index < messages.length - 2 ? 'hidden sm:flex' : ''}`}
-                style={{ animationDelay: `${index * 90}ms` }}
-              >
-                <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-dc-side text-[11px] font-semibold text-dc-muted">
-                  {message.initials}
-                </span>
-                <div className="min-w-0">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-[14px] font-semibold text-dc-text">
-                      {message.name}
-                    </span>
-                    <span className="text-[11px] text-dc-faint">
-                      {message.time}
-                    </span>
+            {messages.map((message, index) => {
+              const role = roleTag(message.name)
+              return (
+                <div
+                  key={`${message.name}-${message.time}-${index}`}
+                  /* Phones show the last two messages, so the panel stays well
+                     under a screen tall above the fold. The first message takes
+                     the column's slack, so a conversation that ends above the
+                     composer sits on it instead of leaving a gap under the end. */
+                  className={`msg -mx-1.5 flex gap-2.5 rounded px-1.5 py-0.5 hover:bg-dc-hover/40 ${
+                    index === 0 ? 'mt-auto' : ''
+                  } ${index < messages.length - 2 ? 'hidden sm:flex' : ''}`}
+                  style={{ animationDelay: `${index * 90}ms` }}
+                >
+                  <span
+                    className={`relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                      role ? `text-white ${role.color}` : 'bg-dc-side text-dc-muted'
+                    }`}
+                  >
+                    {message.initials}
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-dc-green ring-2 ring-dc-chat"
+                    />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`text-[14px] font-semibold ${
+                          role ? role.nameClass : 'text-dc-text'
+                        }`}
+                      >
+                        {message.name}
+                      </span>
+                      {role && (
+                        <span
+                          className={`shrink-0 rounded px-1 py-px text-[8px] font-bold tracking-wide uppercase ${role.tagClass}`}
+                        >
+                          {role.tag}
+                        </span>
+                      )}
+                      <span className="text-[11px] text-dc-faint">
+                        {message.time}
+                      </span>
+                    </div>
+                    <p className="text-[13.5px] leading-[1.375] text-dc-body">
+                      {message.body}
+                    </p>
                   </div>
-                  <p className="text-[13.5px] leading-[1.375] text-dc-body">
-                    {message.body}
-                  </p>
                 </div>
-              </div>
-            ))}
+              )
+            })}
 
             {messages.length === 0 && (
               <div className="flex flex-wrap items-center gap-x-1.5 text-[12px] leading-snug text-dc-muted md:hidden">
@@ -964,17 +1059,21 @@ export function DiscordPanel() {
           </div>
           {MEMBER_GROUPS.map((group) => (
             <div key={group.label} className="mb-3 last:mb-0">
-              <div className="px-1 pb-1 text-[10px] font-semibold text-dc-faint uppercase">
+              <div className="flex items-center gap-1.5 px-1 pb-1 text-[10px] font-semibold text-dc-faint uppercase">
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 rounded-full ${group.color}`}
+                />
                 {group.label} — {group.count}
               </div>
               <ul className="space-y-px">
                 {group.members.map((member) => (
                   <li
                     key={member.name}
-                    className="flex items-center gap-2 rounded px-1 py-1 transition hover:bg-dc-hover/60"
+                    className="flex items-start gap-2 rounded px-1 py-1 transition hover:bg-dc-hover/60"
                   >
                     <span
-                      className={`relative flex size-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white ${group.color}`}
+                      className={`relative mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white ${group.color}`}
                     >
                       {member.initials}
                       <span
@@ -982,9 +1081,25 @@ export function DiscordPanel() {
                         className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-dc-green ring-2 ring-dc-side"
                       />
                     </span>
-                    <span className="truncate text-[13px] text-dc-muted">
-                      {member.name}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 items-center gap-1">
+                        <span
+                          className={`truncate text-[13px] font-semibold ${group.nameClass}`}
+                        >
+                          {member.name}
+                        </span>
+                        <span
+                          className={`shrink-0 rounded px-1 py-px text-[8px] font-bold tracking-wide uppercase ${group.tagClass}`}
+                        >
+                          {group.tag}
+                        </span>
+                      </div>
+                      {member.note && (
+                        <div className="truncate text-[10px] leading-tight text-dc-muted">
+                          {member.note}
+                        </div>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>

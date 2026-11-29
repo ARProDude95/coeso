@@ -97,7 +97,7 @@ export function SiteHeader({ active }: { active?: 'stage' }) {
        tint easing in but snapping out. Both states now swap on one frame. */
     return `rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase ${
       current
-        ? 'bg-cream/10 text-cream'
+        ? 'bg-gold text-forest'
         : 'text-muted hover:bg-cream/5 hover:text-cream'
     }`
   }
@@ -268,7 +268,7 @@ const FOOTER_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-cream/14">
+    <footer className="border-t border-gold/30">
       <div className="mx-auto grid max-w-site gap-8 px-6 py-12 md:grid-cols-[1.4fr_1fr]">
         <div>
           <Logo />
@@ -426,7 +426,11 @@ export function CtaBand({
 }) {
   return (
     <section id={id} className="mx-auto max-w-site px-6 pb-24">
-      <Card tone="moss" className="px-8 py-14 text-center sm:px-14">
+      <Card
+        tone="moss"
+        accent="gold"
+        className="bg-gradient-to-br from-moss via-moss to-deep px-8 py-14 text-center sm:px-14"
+      >
         {eyebrow && <Eyebrow tone="cream">{eyebrow}</Eyebrow>}
         <h2
           className={`mx-auto max-w-2xl font-serif text-3xl font-semibold text-balance ${
