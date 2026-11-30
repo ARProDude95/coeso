@@ -34,3 +34,4 @@ count — a quick sanity snapshot, not a changelog (the commit history is).
 | 2026-11-27 | `02bc018` | 328 | Daily log 2026-11-26 |
 | 2026-11-28 | `c922ebc` | 328 | Daily log 2026-11-27 |
 | 2026-11-29 | `5c08ff1` | 328 | Daily log 2026-11-28 |
+| 2026-11-30 | `9a1e3a2` | 328 | Make plan switching work and stop the sign-in form failing silently |
