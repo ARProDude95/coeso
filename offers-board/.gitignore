@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.data/
+.vercel/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
+.tmp-out/
+
+# One-off recovery artefacts (never commit)
+.recovery-token
+.admin-recovery.txt
