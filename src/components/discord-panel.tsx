@@ -844,7 +844,7 @@ export function DiscordPanel() {
               Community Goal
             </span>
             <span className="flex min-w-0 flex-1 items-center justify-between gap-0.5 bg-dc-boost-deep px-1.5 text-[9px] font-semibold whitespace-nowrap text-white">
-              <span className="truncate">3,000+ members</span>
+              <span className="truncate">4,000+ members</span>
               <span aria-hidden="true">›</span>
             </span>
           </div>
@@ -874,7 +874,7 @@ export function DiscordPanel() {
             </div>
             <div className="flex items-center gap-1.5 px-1 text-[13px] text-dc-body">
               <PanelIcon name="stage" className="size-4" />
-              Members: 3,000+
+              Members: 4,000+
             </div>
           </div>
 

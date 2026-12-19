@@ -18,5 +18,11 @@ roster-src/*.webp
 roster-src/*.jpg
 roster-src/*.jpeg
 
+# Offers Board capture sources (run `npm run shots:offers` to regenerate public/offers-board)
+offers-src/*.png
+offers-src/*.webp
+offers-src/*.jpg
+offers-src/*.jpeg
+
 # Local measurement harness (never ship it)
 .scratch

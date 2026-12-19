@@ -15,7 +15,7 @@ export function faqEntries(): FaqEntry[] {
   return [
   {
     q: 'What is Coeso?',
-    a: 'Coeso is a community of 3,000+ agency owners, freelancers and businesses built around closing deals, running promotions and making partnerships that move. Everyone meets inside Discord.',
+    a: 'Coeso is a community of 4,000+ agency owners, freelancers and businesses built around closing deals, running promotions and making partnerships that move. Everyone meets inside Discord.',
   },
   {
     q: 'Who is it for?',

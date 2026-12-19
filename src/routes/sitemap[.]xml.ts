@@ -8,6 +8,7 @@ const PAGES = [
   { path: '/stage-event', changefreq: 'weekly', priority: '0.8' },
   { path: '/archive', changefreq: 'weekly', priority: '0.7' },
   { path: '/roster', changefreq: 'monthly', priority: '0.7' },
+  { path: '/offers-board', changefreq: 'monthly', priority: '0.7' },
 ]
 
 export const Route = createFileRoute('/sitemap.xml')({

@@ -1,0 +1,50 @@
+{
+  "board": {
+    "width": 1600,
+    "height": 1616,
+    "variants": [
+      480,
+      768
+    ]
+  },
+  "members-only": {
+    "width": 1600,
+    "height": 1578,
+    "variants": [
+      480,
+      768
+    ]
+  },
+  "offer": {
+    "width": 1600,
+    "height": 1131,
+    "variants": [
+      480,
+      768
+    ]
+  },
+  "compare": {
+    "width": 1600,
+    "height": 1000,
+    "variants": [
+      480,
+      768
+    ]
+  },
+  "results": {
+    "width": 1600,
+    "height": 1000,
+    "variants": [
+      480,
+      768
+    ]
+  },
+  "control-room": {
+    "width": 1600,
+    "height": 1000,
+    "variants": [
+      480,
+      768
+    ]
+  }
+}

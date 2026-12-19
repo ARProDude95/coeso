@@ -36,7 +36,7 @@ export function organizationSchema(origin: string) {
     url: origin,
     logo: `${origin}/logo.png`,
     description:
-      'Coeso connects agency owners, freelancers, and businesses through Discord — 3,000+ members closing deals, running promotions, and building partnerships. Free to join; membership is $29/month.',
+      'Coeso connects agency owners, freelancers, and businesses through Discord — 4,000+ members closing deals, running promotions, and building partnerships. Free to join; membership is $29/month.',
   }
 }
 

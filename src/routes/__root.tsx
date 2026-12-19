@@ -27,13 +27,13 @@ export const Route = createRootRoute({
       {
         name: 'description',
         content:
-          'Coeso connects agency owners, freelancers, and businesses through Discord — 3,000+ members closing deals, running promotions, and building partnerships. Free to join; membership is $29/month.',
+          'Coeso connects agency owners, freelancers, and businesses through Discord — 4,000+ members closing deals, running promotions, and building partnerships. Free to join; membership is $29/month.',
       },
       { property: 'og:title', content: 'Coeso — Discord agency community' },
       {
         property: 'og:description',
         content:
-          '3,000+ agency owners, freelancers, and businesses. Sales, advertising, partnerships — and the Coeso Stage.',
+          '4,000+ agency owners, freelancers, and businesses. Sales, advertising, partnerships — and the Coeso Stage.',
       },
       { property: 'og:image', content: await absoluteUrl('/og.png') },
       { property: 'og:image:type', content: 'image/png' },

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArchiveRouteImport } from './routes/archive'
+import { Route as OffersBoardRouteImport } from './routes/offers-board'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RosterRouteImport } from './routes/roster'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const ArchiveRoute = ArchiveRouteImport.update({
   id: '/archive',
   path: '/archive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OffersBoardRoute = OffersBoardRouteImport.update({
+  id: '/offers-board',
+  path: '/offers-board',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -50,6 +56,7 @@ const StageEventRoute = StageEventRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/archive': typeof ArchiveRoute
+  '/offers-board': typeof OffersBoardRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/roster': typeof RosterRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/archive': typeof ArchiveRoute
+  '/offers-board': typeof OffersBoardRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/roster': typeof RosterRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/archive': typeof ArchiveRoute
+  '/offers-board': typeof OffersBoardRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/roster': typeof RosterRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/archive'
+    | '/offers-board'
     | '/robots.txt'
     | '/roster'
     | '/sitemap.xml'
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/archive'
+    | '/offers-board'
     | '/robots.txt'
     | '/roster'
     | '/sitemap.xml'
@@ -93,6 +104,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/archive'
+    | '/offers-board'
     | '/robots.txt'
     | '/roster'
     | '/sitemap.xml'
@@ -102,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ArchiveRoute: typeof ArchiveRoute
+  OffersBoardRoute: typeof OffersBoardRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RosterRoute: typeof RosterRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -122,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/archive'
       fullPath: '/archive'
       preLoaderRoute: typeof ArchiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offers-board': {
+      id: '/offers-board'
+      path: '/offers-board'
+      fullPath: '/offers-board'
+      preLoaderRoute: typeof OffersBoardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -158,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ArchiveRoute: ArchiveRoute,
+  OffersBoardRoute: OffersBoardRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RosterRoute: RosterRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

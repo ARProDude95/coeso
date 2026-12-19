@@ -12,6 +12,7 @@ const ELSEWHERE = [
   { label: 'Coeso Stage event', to: '/stage-event' },
   { label: 'Stage archive', to: '/archive' },
   { label: 'The Roster by Coeso', to: '/roster' },
+  { label: 'Coeso Offers Board', to: '/offers-board' },
 ] as const
 
 export function NotFound() {

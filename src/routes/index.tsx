@@ -43,7 +43,7 @@ export const Route = createFileRoute('/')({
       path: '/',
       title: 'Coeso — Discord for agencies',
       description:
-        'Coeso connects agency owners, freelancers, and businesses through Discord — 3,000+ members closing deals, running promotions, and building partnerships. Free to join; membership is $29/month.',
+        'Coeso connects agency owners, freelancers, and businesses through Discord — 4,000+ members closing deals, running promotions, and building partnerships. Free to join; membership is $29/month.',
     })
 
     /* Structured data for what this page shows: the Stage event it advertises
@@ -79,10 +79,22 @@ const ENGINES = [
   },
 ]
 
+/* The categories members see in the categories column of the Coeso Discord. */
+const DISCORD_CATEGORIES = [
+  'Sales (HTS)',
+  'Marketing',
+  'Service/SaaS',
+  'Social Media',
+  'Ecommerce',
+  'Trading',
+  'Clothing Brand',
+  'Finance',
+]
+
 /* Sits in the gutter beside the hero headline on wide screens, where the
    centred title would otherwise leave the right side empty. */
 const SNAPSHOT = [
-  ['3,000+', 'members inside the Discord'],
+  ['4,000+', 'members inside the Discord'],
   ['3', 'areas: sales, advertising, partnerships'],
   ['$29', 'per month, cancel anytime'],
 ]
@@ -94,14 +106,14 @@ const MARQUEE = [
   'Coeso Stage',
   'Offers Board',
   'Roster',
-  '3,000+ members',
+  '4,000+ members',
   'Free to join',
 ]
 
 const MOVES = [
   [
     'Join the Discord',
-    'One invite puts you in the room with 3,000+ agency owners, freelancers and businesses.',
+    'One invite puts you in the room with 4,000+ agency owners, freelancers and businesses.',
   ],
   [
     'Show up and be useful',
@@ -274,7 +286,7 @@ function Hero() {
               className="inline-flex items-center gap-2 rounded-full border border-cream/24 bg-deep/60 px-4 py-2 text-xs font-medium text-cream/85 backdrop-blur transition hover:border-gold/50 hover:text-cream"
             >
               <SparkIcon size={14} className="text-gold" />
-              3,000+ members · Discord
+              4,000+ members · Discord
               <ArrowIcon size={13} />
             </a>
             <h1 className="mt-7 font-serif text-[2.6rem] leading-[1.04] font-semibold tracking-[-0.01em] text-balance sm:text-[3.8rem]">
@@ -315,7 +327,7 @@ function Hero() {
               </Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-faint xl:hidden">
-              <span>3,000+ members</span>
+              <span>4,000+ members</span>
               <span aria-hidden="true">·</span>
               <span>Free to join</span>
               <span aria-hidden="true">·</span>
@@ -369,6 +381,23 @@ function About() {
             )}
           </Card>
         ))}
+      </div>
+
+      <div className="mt-5 rounded-card border border-cream/14 bg-deep p-7">
+        <Eyebrow>Categories in the Coeso Discord</Eyebrow>
+        <ul className="mt-4 flex flex-wrap gap-2.5">
+          {DISCORD_CATEGORIES.map((category) => (
+            <li
+              key={category}
+              className="rounded-full border border-cream/20 bg-moss/40 px-4 py-1.5 text-[15px] text-cream"
+            >
+              <span aria-hidden="true" className="mr-1.5 text-gold">
+                #
+              </span>
+              {category}
+            </li>
+          ))}
+        </ul>
       </div>
     </Section>
   )
@@ -430,19 +459,23 @@ function Products() {
             Private job board for Coeso sales reps — find and apply to setter and
             closer offers.
           </p>
-          <a
-            href={OFFERS_BOARD}
-            target="_blank"
-            rel="noopener"
-            {...trackAttrs(EVENTS.offersBoard, 'products')}
-            className={buttonClasses({
-              variant: 'ghost',
-              size: 'sm',
-              className: 'mt-5 self-start',
-            })}
-          >
-            Open Coeso Offers Board
-          </a>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link
+              to="/offers-board"
+              className={buttonClasses({ variant: 'ghost', size: 'sm' })}
+            >
+              Explore Coeso Offers Board
+            </Link>
+            <a
+              href={OFFERS_BOARD}
+              target="_blank"
+              rel="noopener"
+              {...trackAttrs(EVENTS.offersBoard, 'products')}
+              className="tap-target text-[15px] text-gold underline underline-offset-2"
+            >
+              Open the board
+            </a>
+          </div>
         </Card>
 
         <Card accent="teal" className="flex flex-col p-7">
@@ -620,7 +653,7 @@ function Founder() {
         <blockquote className="space-y-5 text-[17px] leading-relaxed text-cream/90">
           <p>
             Coeso started as a small Discord server for agency owners trading
-            advice — it&apos;s now grown into a community of 3,000+ members closing
+            advice — it&apos;s now grown into a community of 4,000+ members closing
             deals, running promotions, and building real partnerships together.
           </p>
           <p>
@@ -745,7 +778,7 @@ function Home() {
         <CtaBand
           id="join"
           eyebrow="Join Coeso"
-          title="Ready to grow with 3,000+ agency builders?"
+          title="Ready to grow with 4,000+ agency builders?"
           body="The Discord is free to join. A $29/month membership adds the paid Stage Event and every future Stage event — billed monthly, cancel anytime."
           note="Free Discord · $29/month membership includes the Stage Event"
           cta={{
